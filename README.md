@@ -563,6 +563,51 @@ verdict either way — has already produced a FAIL on record:
   built. The FAIL report *is* the product.
   Full story: [docs/rejecting-my-own-strategy.md](docs/rejecting-my-own-strategy.md).
 
+## Testing the gates themselves
+
+A gate is software, and a gate with a blind spot approves every strategy that
+lands in it. `mutation-check` breaks a gate on purpose in three ways (a number
+changes, a branch takes the other side, a comparison moves by one step) and
+runs your tests against each broken copy; it exits 1 if any test run stays
+green:
+
+```bash
+python -m trialgate mutation-check src/trialgate/gates.py \
+    --tests tests/test_gates.py tests/test_evaluate_registry.py tests/test_data_requirement.py \
+            tests/test_cost_stress.py tests/test_gate_boundaries.py \
+    --name evaluate_gates _checks _stop_check _cost_stress_check DEFAULT_MIN_OBSERVATIONS \
+           DEFAULT_MAX_PBO DEFAULT_MIN_DSR DEFAULT_MAX_STOP_BREACH DEFAULT_COST_MULTIPLIER
+```
+
+```
+OK    constant: caught 9 of 9
+OK    branch: caught 7 of 7
+OK    boundary: caught 9 of 9
+ALL THREE KINDS CAUGHT
+```
+
+Narrow it with `--name` (functions, or module-level constants such as
+`DEFAULT_MIN_DSR`), `--kind`, `--workers`, and `--min-score` for a catch rate
+below 100% (some changes are equivalent and cannot be caught). Every survivor is
+listed with its line. Run on its own `gates.py` it found a default PBO ceiling,
+a stop-breach ceiling and gate 9's stress arithmetic that no test pinned; those
+are now in `tests/test_gate_boundaries.py`. The run still lists survivors in
+`gates.py` outside the thresholds (a default block count, a horizon default, two
+boundaries in warning text); they are not hidden.
+
+`cleanroom-check` is the other half of the same idea: have a second party
+rebuild `evaluate_gates` from [docs/cleanroom/SPEC.md](docs/cleanroom/SPEC.md)
+alone, never the source, then check the rebuild against the original at every
+threshold and one step either side, and check that nothing in the rebuild's
+folder was copied from the original:
+
+```bash
+python -m trialgate cleanroom-check tests/fixtures/cleanroom/rebuilt_gates.py
+```
+
+trialgate does not write the rebuild (it has no model to call); it is the wall
+and the oracle around whoever does.
+
 ## Design notes
 
 - **Zero dependencies.** Standard library only; frozen, slotted dataclasses;
