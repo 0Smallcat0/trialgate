@@ -155,8 +155,12 @@ trialgate import-freqtrade user_data/hyperopt_results --registry state/registry.
 ```
 
 Three strategies drawn at random were run again on fresh machines with a fresh download of
-the prices. SwingHighToSky and BinHV27 gave the same result. ASDTSRockwellTrading ran past
-the time limit on the second machine and is being repeated with a longer one.
+the prices. BinHV27 gave the same
+numbers. SwingHighToSky got the same verdict with other numbers (+4% instead of +6% on new
+data): that machine had memory for two workers instead of four, and freqtrade then
+tries other settings. So read a tuned number as one draw. The as-published numbers involve
+no tuning. ASDTSRockwellTrading ran past the time limit on the second machine and is
+being repeated with a longer one.
 
 This is a test on one set of coins and two periods. It is not investment advice, and a
 strategy that failed here may do better on other coins.
