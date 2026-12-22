@@ -1,1 +1,5 @@
-fs/user_data/strategies/berlinguyinca/SmoothScalp.py
+# The repeat: random.Random(42).sample over the sorted names of the 50 strategies
+# that had finished by 2026-12-22 19:05 UTC (run 51143712416).
+fs/user_data/strategies/SwingHighToSky.py
+fs/user_data/strategies/berlinguyinca/BinHV27.py
+fs/user_data/strategies/berlinguyinca/ASDTSRockwellTrading.py

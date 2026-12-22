@@ -21,7 +21,7 @@ jobs:
           git -C repo checkout -q "$GITHUB_SHA"
           # Later runs replace earlier ones, file by file.
           for run in $(grep -oE '^[0-9]+' repo/study/RUNS); do
-            gh run download "$run" -R "$GITHUB_REPOSITORY" -p 'result-*' -D "part/$run"
+            gh run download "$run" -R "$GITHUB_REPOSITORY" -p 'result-*' -D "part/$run" || continue
             for folder in part/"$run"/result-*/*/; do
               name=$(basename "$folder")
               if [ -f "$folder/result.json" ]; then rm -rf "all/$name"; mkdir -p all; cp -r "$folder" "all/$name"; fi
