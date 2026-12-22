@@ -80,7 +80,8 @@ jobs:
       - name: Run it without a network
         run: |
           run="$(which python) repo/study/run_one.py ${{ matrix.file }} --data data --out out"
-          sudo unshare --net sh -c "ip link set lo up && sudo -u $USER HOME=$HOME $run"
+          sudo systemd-run --scope -p MemoryMax=14G -p MemorySwapMax=0 -p OOMPolicy=continue \
+            unshare --net sh -c "ip link set lo up && sudo -u $USER HOME=$HOME $run"
       - name: Name the artifact
         if: always()
         id: name

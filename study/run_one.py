@@ -26,6 +26,9 @@ import config as study
 HERE = Path(__file__).resolve().parent
 
 
+OUT_OF_MEMORY = re.compile(r"MemoryError|Terminated|SIGKILL|exit -9|Unable to allocate")
+
+
 class StepFailed(Exception):
     pass
 
@@ -81,7 +84,7 @@ class Runner:
                 env={**os.environ, "COLUMNS": "200", "PYTHONHASHSEED": "0"},
             )
         except subprocess.TimeoutExpired as error:
-            raise StepFailed(f"{args[0]} did not finish in {timeout // 60} minutes") from error
+            raise StepFailed(f"{args[0]} did not finish in time") from error
         text = done.stdout + done.stderr
         with self.log.open("a", encoding="utf-8") as log:
             log.write(f"\n$ {' '.join(args)}  [{time.time() - started:.0f}s]\n{text[-20000:]}")
@@ -90,6 +93,8 @@ class Runner:
             for line in text.splitlines()
             if " - ERROR - " in line and line.split(" - ERROR - ", 1)[1].strip()
         ]
+        if done.returncode == -9:
+            raise StepFailed("killed: out of memory (exit -9)")
         if done.returncode != 0 or "Fatal exception" in text:
             tail = [
                 line for line in text.splitlines() if re.match(r"^\w*(Error|Exception)\b", line)
@@ -125,14 +130,25 @@ class Runner:
         }
 
     def hyperopt(self, timerange: str) -> Path:
-        self.freqtrade(
-            *("hyperopt", "--timerange", timerange, "--spaces", "default"),
-            "--ignore-missing-spaces",
-            *("--epochs", str(self.epochs), "--hyperopt-loss", study.LOSS),
-            *("--random-state", str(study.RANDOM_STATE), "-j", str(self.jobs)),
-            timeout=study.HYPEROPT_LIMIT,
-        )
-        return self.work / "hyperopt_results"
+        """Four workers; two, then one, when the runner has no memory for more."""
+        results = self.work / "hyperopt_results"
+        deadline = time.time() + study.HYPEROPT_LIMIT
+        for jobs in (self.jobs, 2, 1):
+            shutil.rmtree(results, ignore_errors=True)
+            self.workers = jobs
+            try:
+                self.freqtrade(
+                    *("hyperopt", "--timerange", timerange, "--spaces", "default"),
+                    "--ignore-missing-spaces",
+                    *("--epochs", str(self.epochs), "--hyperopt-loss", study.LOSS),
+                    *("--random-state", str(study.RANDOM_STATE), "-j", str(jobs)),
+                    timeout=max(60, int(deadline - time.time())),
+                )
+                break
+            except StepFailed as error:
+                if jobs == 1 or not OUT_OF_MEMORY.search(str(error)):
+                    raise
+        return results
 
 
 def judge(results: Path, registry: Path, code_version: str) -> dict:
@@ -198,6 +214,7 @@ def main() -> None:
             result["published_holdout"] = run.backtest("b", args.holdout)
             result["stage"] = "hyperopt"
             epochs = run.hyperopt(args.in_sample)
+            result["workers"] = run.workers
             result["stage"] = "judge"
             result.update(judge(epochs, out / "registry.jsonl", study.STRATEGIES_COMMIT[:12]))
             # hyperopt wrote its pick beside the strategy; freqtrade now uses it.

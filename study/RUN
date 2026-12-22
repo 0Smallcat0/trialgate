@@ -1,1 +1,5 @@
-all
+repo/study/controls/PlantedEdge60.py
+repo/study/controls/PlantedEdge90.py
+fs/user_data/strategies/Bandtastic.py
+fs/user_data/strategies/Supertrend.py
+fs/user_data/strategies/berlinguyinca/BinHV45.py

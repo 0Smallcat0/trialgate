@@ -94,4 +94,14 @@ files that ran to the end, are run again from a fresh download. The verdicts mus
 
 ## Changes after this commit
 
-None so far.
+1. **The planted edge was too small, so two larger ones were added.** On the first
+   run `PureNoise` failed, as it should. `PlantedEdge` failed too: deflated Sharpe
+   0.35, and a loss of 57% on the holdout, in which the coins themselves lost 56%.
+   Skipping 30% of the losing entries is not enough to make money buying coins that
+   halve, so there was no profitable edge for the method to find. By the rule
+   above this study would not count. `PlantedEdge60` and `PlantedEdge90` skip up to 60%
+   and 90% and were added after that result was seen. The three together show how
+   large an edge has to be before this test accepts it. The rule for the strategies did not change.
+2. **Fewer workers when memory runs out.** Some files need more than the runner's
+   16 GB with four hyperopt workers and killed the machine. They are run again
+   with two workers, or one. `results.csv` gives the number.

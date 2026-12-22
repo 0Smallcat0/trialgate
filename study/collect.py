@@ -12,9 +12,9 @@ import json
 import sys
 from pathlib import Path
 
-CONTROLS = {"PlantedEdge.py", "PureNoise.py"}
+CONTROLS = {"PlantedEdge.py", "PlantedEdge60.py", "PlantedEdge90.py", "PureNoise.py"}
 FIELDS = (
-    "strategy file folder market timeframe verdict trials trades_in_sample days_with_a_close pbo "
+    "strategy file folder market timeframe verdict trials workers trades_in_sample days_with_a_close pbo "
     "deflated_sharpe deflated_sharpe_2x_costs profit_in_sample profit_holdout "
     "published_profit_in_sample published_profit_holdout coins_held_in_sample "
     "coins_held_holdout trialgate_qualified note"
@@ -24,7 +24,7 @@ FIELDS = (
 def verdict(row: dict, biased: set[str]) -> str:
     """PREREG.md's table, first match wins."""
     stage = row["stage"]
-    if "did not finish in" in row.get("error", ""):
+    if "did not finish" in row.get("error", ""):
         return "too slow"
     if row["lookahead_folder"] and stage != "load":
         return "uses future data"
@@ -59,6 +59,7 @@ def flat(row: dict, biased: set[str]) -> dict:
         "timeframe": row["timeframe"],
         "verdict": verdict(row, biased),
         "trials": row.get("trials", ""),
+        "workers": row.get("workers", 4 if "trials" in row else ""),
         "trades_in_sample": row.get("pick_trades", ""),
         "days_with_a_close": int(gates["gate2"]) if "gate2" in gates else "",
         "pbo": number(gates.get("gate3")),
