@@ -92,3 +92,26 @@ jobs:
           name: result-${{ steps.name.outputs.name }}
           path: out
           retention-days: 90
+
+  collect:
+    needs: strategy
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - *code
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: result-*
+          path: results
+      - name: Count the verdicts
+        run: |
+          python3 repo/study/collect.py results --write .
+          find results -name "*.jsonl*" -delete
+          find results -type d -name "*returns*" -prune -exec rm -r {} +
+      - uses: actions/upload-artifact@v4
+        with:
+          name: summary
+          path: |
+            results.csv
+            results
+          retention-days: 90

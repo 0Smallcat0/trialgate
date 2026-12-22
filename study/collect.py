@@ -14,9 +14,9 @@ from pathlib import Path
 
 CONTROLS = {"PlantedEdge.py", "PlantedEdge60.py", "PlantedEdge90.py", "PureNoise.py"}
 FIELDS = (
-    "strategy file folder market timeframe verdict trials workers trades_in_sample days_with_a_close pbo "
-    "deflated_sharpe deflated_sharpe_2x_costs profit_in_sample profit_holdout "
-    "published_profit_in_sample published_profit_holdout coins_held_in_sample "
+    "strategy file folder market timeframe verdict trials workers trades_in_sample "
+    "days_with_a_close pbo deflated_sharpe deflated_sharpe_2x_costs profit_in_sample "
+    "profit_holdout published_profit_in_sample published_profit_holdout coins_held_in_sample "
     "coins_held_holdout trialgate_qualified note"
 ).split()
 
