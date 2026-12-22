@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **`trialgate mutation-check`** plants a wrong constant, a flipped branch and a
+  shifted comparison boundary in a source file, one at a time, and runs the
+  tests against each; exit 1 when any mutant survives (`trialgate.mutation`).
+- **`trialgate cleanroom-check`** judges a rebuild of `evaluate_gates` made from
+  `docs/cleanroom/SPEC.md` alone: a wall check for copied code and an oracle that
+  compares verdicts at every threshold (`trialgate.cleanroom`).
+- `tests/test_gate_boundaries.py`: tests for gaps `mutation-check` found in
+  `gates.py` (default PBO and stop-breach ceilings, inclusive boundaries, gate 9's
+  stress arithmetic and its breakeven wording, the error and detail listings).
+
 ## 0.6.0
 
 The release that covers the whole way from an optimizer run to money at risk.

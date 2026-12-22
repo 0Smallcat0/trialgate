@@ -19,6 +19,16 @@ A freqtrade user goes from hyperopt to a verdict without writing Python either:
 
 ``evaluate`` exits 1 when the trial is not qualified and ``live-check`` exits 1
 on STOP, so both can gate a deploy script.
+
+The gates are software too. ``mutation-check`` plants a wrong constant, a flipped
+branch and a shifted boundary in a gate's source and exits 1 if the tests still
+pass on any of them:
+
+    trialgate mutation-check src/trialgate/gates.py --tests tests/test_gates.py
+
+``cleanroom-check`` judges a rebuild of ``evaluate_gates`` made from
+docs/cleanroom/SPEC.md alone: nothing in its folder may come from the original,
+and its verdicts must match the original's at every threshold.
 """
 
 from __future__ import annotations
@@ -107,6 +117,41 @@ def main(argv: Sequence[str] | None = None) -> int:
     check.add_argument("returns", help="live returns: a JSON list, or one number per line")
     check.add_argument("--registry", help="recompute the bands from it to confirm the lock")
 
+    mutation = subcommands.add_parser(
+        "mutation-check",
+        help="plant a wrong constant, branch and boundary in a gate and check the tests object",
+    )
+    mutation.add_argument("target", help="the .py file to break, e.g. src/trialgate/gates.py")
+    mutation.add_argument(
+        "--tests", nargs="+", default=["tests"], help="pytest paths to judge each mutant with"
+    )
+    mutation.add_argument(
+        "--name",
+        nargs="+",
+        help="only plant inside these functions or module-level names (e.g. DEFAULT_MIN_DSR)",
+    )
+    mutation.add_argument(
+        "--kind", nargs="+", choices=("constant", "branch", "boundary"), help="default: all three"
+    )
+    mutation.add_argument("--workers", type=int, default=4, help="mutants run in parallel")
+    mutation.add_argument("--timeout", type=float, default=300.0, help="seconds per mutant")
+    mutation.add_argument(
+        "--min-score",
+        type=float,
+        default=1.0,
+        help="exit 0 when each kind catches at least this share (default 1: every mutant)",
+    )
+
+    cleanroom = subcommands.add_parser(
+        "cleanroom-check",
+        help="check a rebuild made from SPEC.md alone against the original gate",
+    )
+    cleanroom.add_argument("rebuilt", help="the .py file room B wrote")
+    cleanroom.add_argument("--function", default="evaluate_gates")
+    cleanroom.add_argument(
+        "--room", help="room B's folder, searched for copied code (default: the file's folder)"
+    )
+
     args = parser.parse_args(argv)
     try:
         return _run(args)
@@ -128,6 +173,10 @@ def _run(args: argparse.Namespace) -> int:
         return _live_lock(args)
     if args.command == "live-check":
         return _live_check(args)
+    if args.command == "mutation-check":
+        return _mutation_check(args)
+    if args.command == "cleanroom-check":
+        return _cleanroom_check(args)
 
     # verify_chain() reads an absent file as an empty registry, which is right
     # for a log about to be started and wrong for one being audited: a mistyped
@@ -180,6 +229,30 @@ def _evaluate(args: argparse.Namespace) -> int:
         cost_multiplier=None if args.no_cost_stress else args.cost_multiplier,
     )
     print(report.summary())
+    return 0 if report.passed else 1
+
+
+def _mutation_check(args: argparse.Namespace) -> int:
+    from trialgate.mutation import KINDS, run_mutation_check
+
+    report = run_mutation_check(
+        args.target,
+        tests=args.tests,
+        kinds=args.kind or KINDS,
+        names=args.name,
+        timeout=args.timeout,
+        workers=args.workers,
+        min_score=args.min_score,
+    )
+    print(report.summary(), file=sys.stdout if report.passed else sys.stderr)
+    return 0 if report.passed else 1
+
+
+def _cleanroom_check(args: argparse.Namespace) -> int:
+    from trialgate.cleanroom import run_cleanroom_check
+
+    report = run_cleanroom_check(args.rebuilt, function=args.function, room=args.room)
+    print(report.summary(), file=sys.stdout if report.passed else sys.stderr)
     return 0 if report.passed else 1
 
 
