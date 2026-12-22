@@ -80,6 +80,36 @@ def number(value: float | None) -> str:
     return "" if value is None else f"{value:.4f}"
 
 
+def percent(value: str) -> str:
+    if value == "":
+        return ""
+    share = float(value) * 100
+    return f"{share:+,.0f}%" if abs(share) >= 0.5 else f"{share:+.1f}%"
+
+
+def table(rows: list[dict]) -> str:
+    """The README table: every file, the controls last."""
+    head = (
+        "| Strategy | As published, 2021-2024 | As published, 2025-2026 "
+        "| Tuned, 2021-2024 | Tuned, 2025-2026 | PBO | Deflated Sharpe | Verdict |"
+    )
+    lines = [head, "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |"]
+    for row in rows:
+        cells = [f"{row['strategy']}{' (control)' if row['file'] in CONTROLS else ''}"]
+        cells += [
+            percent(row[field])
+            for field in (
+                "published_profit_in_sample",
+                "published_profit_holdout",
+                "profit_in_sample",
+                "profit_holdout",
+            )
+        ]
+        cells += [f"{float(row[f]):.2f}" if row[f] else "" for f in ("pbo", "deflated_sharpe")]
+        lines.append("| " + " | ".join([*cells, row["verdict"]]) + " |")
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("results", type=Path)
@@ -118,6 +148,7 @@ def main() -> int:
             writer = csv.DictWriter(handle, FIELDS, lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
+        (args.write / "TABLE.md").write_text(table(rows), encoding="utf-8", newline="\n")
     return 0
 
 
