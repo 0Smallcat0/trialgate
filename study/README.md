@@ -39,7 +39,7 @@ before the first run.
 
 ## How far to trust the test
 
-Four strategies with a known answer went through the same steps. All enter at random hours.
+Five strategies with a known answer went through the same steps. All enter at random hours.
 
 | Control | What it does | New data | Verdict |
 | --- | --- | ---: | --- |
@@ -47,8 +47,9 @@ Four strategies with a known answer went through the same steps. All enter at ra
 | PlantedEdge | skips up to 30% of its losing trades | -57% | rejected; the edge was too small to make money |
 | PlantedEdge60 | skips up to 60% | +13% | rejected |
 | PlantedEdge90 | skips up to 90% | +973% | passes the luck gates, rejected by the cost gate |
+| PlantedEdge100 | skips up to 100% | +1,960% | survives, correctly |
 
-The last row is a wrong answer. The full rule turned away a strategy that made ten
+PlantedEdge100 shows that the full rule can say yes; it was added after the other results were in. PlantedEdge90 got a wrong answer. The rule turned away a strategy that made ten
 times its money on new data, so "none of 69" shows how strict the rule is as much as
 how weak the strategies are. The cause is the deflated Sharpe ratio: it raises the bar by
 how much the 100 results differ, and tuning a stop loss makes them differ a lot. The data
@@ -134,6 +135,7 @@ file that did not run.
 | wtc | -24% | -36% | -6% | -49% | 0.92 | 0.11 | uses future data |
 | Zeus | +50% | +7% | +664% | +7% | 0.06 | 0.52 | uses future data |
 | PlantedEdge (control) | +609% | -57% | +451% | -57% | 0.00 | 0.35 | luck not ruled out |
+| PlantedEdge100 (control) | +6,972% | +44% | +464,818% | +1,960% | 0.00 | 1.00 | survives |
 | PlantedEdge60 (control) | +1,328% | -45% | +1,840% | +13% | 0.00 | 0.68 | luck not ruled out |
 | PlantedEdge90 (control) | +5,195% | +11% | +173,149% | +973% | 0.00 | 0.99 | costs eat it |
 | PureNoise (control) | +356% | -63% | +23% | -67% | 0.02 | 0.02 | luck not ruled out |
