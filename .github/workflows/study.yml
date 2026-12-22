@@ -108,8 +108,7 @@ jobs:
       - name: Count the verdicts
         run: |
           python3 repo/study/collect.py results --write .
-          find results -name "*.jsonl*" -delete
-          find results -type d -name "*returns*" -prune -exec rm -r {} +
+          find results -name "*.jsonl*" -prune -exec rm -r {} +
       - uses: actions/upload-artifact@v4
         with:
           name: summary

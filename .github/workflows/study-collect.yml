@@ -27,6 +27,10 @@ jobs:
               if [ -f "$folder/result.json" ]; then rm -rf "all/$name"; mkdir -p all; cp -r "$folder" "all/$name"; fi
             done
           done
+          for run in $(sed -n 's/^repeat \([0-9]*\).*/\1/p' repo/study/RUNS); do
+            gh run download "$run" -R "$GITHUB_REPOSITORY" -p 'result-*' -D "repeat/$run" || continue
+            python3 repo/study/collect.py "repeat/$run" --compare repo/study/results.csv || true
+          done
           mkdir small && python3 repo/study/collect.py all --write small
           jq -s . all/*/result.json > small/results.json
       - uses: actions/upload-artifact@v4
