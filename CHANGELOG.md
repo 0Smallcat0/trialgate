@@ -14,6 +14,12 @@
   `gates.py` (default PBO and stop-breach ceilings, inclusive boundaries, gate 9's
   stress arithmetic and its breakeven wording, the error and detail listings).
 
+### Changed
+
+- `import-freqtrade` reads a `.fthypt` file one epoch at a time instead of loading
+  it whole. With every trade of every epoch in it, the file of a strategy that trades
+  often runs to gigabytes.
+
 ## 0.6.0
 
 The release that covers the whole way from an optimizer run to money at risk.

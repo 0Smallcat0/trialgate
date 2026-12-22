@@ -1,0 +1,93 @@
+name: Study
+
+# Runs other people's strategy files. The job has no token and no secret, and
+# the strategies run without a network.
+on:
+  push:
+    branches: ["study/**"]
+    paths: ["study/RUN"]
+
+permissions: {}
+
+env:
+  STRATEGIES_COMMIT: 0e5ccccd543c2b1311b6efe829f419237cb5a26f
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      files: ${{ steps.list.outputs.files }}
+    steps:
+      - name: List the strategy files
+        id: list
+        run: |
+          git clone -q https://github.com/0Smallcat0/trialgate repo
+          git -C repo checkout -q "$GITHUB_SHA"
+          git clone -q https://github.com/freqtrade/freqtrade-strategies fs
+          git -C fs checkout -q "$STRATEGIES_COMMIT"
+          python3 repo/study/plan.py fs repo/study/RUN >> "$GITHUB_OUTPUT"
+
+  data:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: ["skip", "only"]
+    steps:
+      - &code
+        name: Get the code
+        run: |
+          git clone -q https://github.com/0Smallcat0/trialgate repo
+          git -C repo checkout -q "$GITHUB_SHA"
+          git clone -q https://github.com/freqtrade/freqtrade-strategies fs
+          git -C fs checkout -q "$STRATEGIES_COMMIT"
+      - &python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - &install
+        name: Install
+        run: python -m pip install -q -r repo/study/requirements.txt ./repo
+      - name: Download candles
+        run: python repo/study/data.py data --${{ matrix.part }}-1m
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-${{ matrix.part }}-1m
+          path: data
+          compression-level: 0
+          retention-days: 14
+
+  strategy:
+    needs: [plan, data]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        file: ${{ fromJSON(needs.plan.outputs.files) }}
+    steps:
+      - *code
+      - *python
+      - *install
+      - uses: actions/download-artifact@v4
+        with:
+          name: data-skip-1m
+          path: data
+      - uses: actions/download-artifact@v4
+        with:
+          name: data-only-1m
+          path: data
+      - name: Run it without a network
+        run: |
+          run="$(which python) repo/study/run_one.py ${{ matrix.file }} --data data --out out"
+          sudo unshare --net sh -c "ip link set lo up && sudo -u $USER HOME=$HOME $run"
+      - name: Name the artifact
+        if: always()
+        id: name
+        run: echo "name=$(basename "${{ matrix.file }}" .py)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-${{ steps.name.outputs.name }}
+          path: out
+          retention-days: 90

@@ -25,7 +25,7 @@ from __future__ import annotations
 import json
 import math
 import threading
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -106,9 +106,10 @@ def import_freqtrade_results(
     pending: list[dict[str, Any]] = []
     skipped = 0
     for file in files:
-        epochs = _read_fthypt(file)
-        fees = _run_fees(epochs)
-        for line_number, epoch in epochs:
+        # Read twice, one epoch at a time: with every trade of every epoch in it,
+        # the file of a busy strategy runs to gigabytes.
+        fees = _run_fees(_read_fthypt(file))
+        for line_number, epoch in _read_fthypt(file):
             source = f"freqtrade:{file.name}#{_epoch_number(epoch, line_number)}"
             if source in seen:
                 skipped += 1
@@ -340,21 +341,20 @@ def _fthypt_files(results: Path) -> list[Path]:
     raise TrialRegistryError(msg)
 
 
-def _read_fthypt(file: Path) -> list[tuple[int, dict[str, Any]]]:
-    epochs: list[tuple[int, dict[str, Any]]] = []
-    for line_number, line in enumerate(file.read_text(encoding="utf-8").splitlines(), start=1):
-        if not line.strip():
-            continue
-        try:
-            epoch = json.loads(line)
-        except json.JSONDecodeError as exc:
-            msg = f"{file}:{line_number} is not a freqtrade hyperopt epoch (invalid JSON)"
-            raise TrialRegistryError(msg) from exc
-        if not isinstance(epoch, dict) or not isinstance(epoch.get("results_metrics"), dict):
-            msg = f"{file}:{line_number} has no results_metrics; is this a .fthypt file?"
-            raise TrialRegistryError(msg)
-        epochs.append((line_number, epoch))
-    return epochs
+def _read_fthypt(file: Path) -> Iterator[tuple[int, dict[str, Any]]]:
+    with file.open(encoding="utf-8") as lines:
+        for line_number, line in enumerate(lines, start=1):
+            if not line.strip():
+                continue
+            try:
+                epoch = json.loads(line)
+            except json.JSONDecodeError as exc:
+                msg = f"{file}:{line_number} is not a freqtrade hyperopt epoch (invalid JSON)"
+                raise TrialRegistryError(msg) from exc
+            if not isinstance(epoch, dict) or not isinstance(epoch.get("results_metrics"), dict):
+                msg = f"{file}:{line_number} has no results_metrics; is this a .fthypt file?"
+                raise TrialRegistryError(msg)
+            yield line_number, epoch
 
 
 def _epoch_number(epoch: Mapping[str, Any], line_number: int) -> int:
