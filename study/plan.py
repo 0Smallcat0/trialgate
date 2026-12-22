@@ -10,7 +10,7 @@ from pathlib import Path
 root = Path(sys.argv[1])
 wanted = [line.strip() for line in Path(sys.argv[2]).read_text().splitlines() if line.strip()]
 if wanted[0] == "all":
-    controls = ("PureNoise", "PlantedEdge", "PlantedEdge60", "PlantedEdge90")
+    controls = ("PureNoise", "PlantedEdge", "PlantedEdge60", "PlantedEdge90", "PlantedEdge100")
     files = [f"repo/study/controls/{name}.py" for name in controls]
     files += sorted(f"fs/{path.relative_to(root).as_posix()}" for path in root.rglob("*.py"))
 else:

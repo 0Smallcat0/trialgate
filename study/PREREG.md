@@ -113,3 +113,7 @@ files that ran to the end, are run again from a fresh download. The verdicts mus
 5. **One repeat got a longer time limit.** ASDTSRockwellTrading took 68 minutes in the
    first run and passed 100 on the runner of the repeat, so it was started once more
    with 220 minutes (run 51170578758). Nothing else about it changed.
+6. **A fourth planted edge was added after all results were in.** `PlantedEdge90` failed
+   only the gate at twice the costs. `PlantedEdge100` skips up to all of the losing entries and
+   answers one question: is there any edge the full rule accepts? This paragraph was
+   committed before it ran, and its result is reported whichever way it falls.

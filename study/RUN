@@ -1,4 +1,2 @@
-# The third file of the repeat, which ran past 100 minutes on its runner
-# (run 51146220025), once more with a longer limit.
-# minutes: 220
-fs/user_data/strategies/berlinguyinca/ASDTSRockwellTrading.py
+# One more control: the planted edge that skips every losing trade.
+repo/study/controls/PlantedEdge100.py
