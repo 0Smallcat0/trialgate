@@ -1,0 +1,1217 @@
+[
+ {
+  "id": "BTCUSDT",
+  "lowercaseId": "btcusdt",
+  "symbol": "BTC/USDT",
+  "base": "BTC",
+  "quote": "USDT",
+  "settle": null,
+  "baseId": "BTC",
+  "quoteId": "USDT",
+  "settleId": null,
+  "type": "spot",
+  "spot": true,
+  "margin": true,
+  "swap": false,
+  "future": false,
+  "option": false,
+  "index": false,
+  "active": true,
+  "contract": false,
+  "linear": null,
+  "inverse": null,
+  "subType": null,
+  "taker": 0.001,
+  "maker": 0.001,
+  "contractSize": null,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 1e-05,
+   "price": 0.01,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 1e-05,
+    "max": 9000.0
+   },
+   "price": {
+    "min": 0.01,
+    "max": 1000000.0
+   },
+   "cost": {
+    "min": 5.0,
+    "max": 9000000.0
+   },
+   "market": {
+    "min": 0.0,
+    "max": 330.93779418
+   }
+  },
+  "marginModes": {
+   "cross": false,
+   "isolated": false
+  },
+  "created": null,
+  "info": {
+   "symbol": "BTCUSDT",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "ETHUSDT",
+  "lowercaseId": "ethusdt",
+  "symbol": "ETH/USDT",
+  "base": "ETH",
+  "quote": "USDT",
+  "settle": null,
+  "baseId": "ETH",
+  "quoteId": "USDT",
+  "settleId": null,
+  "type": "spot",
+  "spot": true,
+  "margin": true,
+  "swap": false,
+  "future": false,
+  "option": false,
+  "index": false,
+  "active": true,
+  "contract": false,
+  "linear": null,
+  "inverse": null,
+  "subType": null,
+  "taker": 0.001,
+  "maker": 0.001,
+  "contractSize": null,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 0.0001,
+   "price": 0.01,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 0.0001,
+    "max": 9000.0
+   },
+   "price": {
+    "min": 0.01,
+    "max": 1000000.0
+   },
+   "cost": {
+    "min": 5.0,
+    "max": 9000000.0
+   },
+   "market": {
+    "min": 0.0,
+    "max": 5251.58809623
+   }
+  },
+  "marginModes": {
+   "cross": false,
+   "isolated": false
+  },
+  "created": null,
+  "info": {
+   "symbol": "ETHUSDT",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "BNBUSDT",
+  "lowercaseId": "bnbusdt",
+  "symbol": "BNB/USDT",
+  "base": "BNB",
+  "quote": "USDT",
+  "settle": null,
+  "baseId": "BNB",
+  "quoteId": "USDT",
+  "settleId": null,
+  "type": "spot",
+  "spot": true,
+  "margin": true,
+  "swap": false,
+  "future": false,
+  "option": false,
+  "index": false,
+  "active": true,
+  "contract": false,
+  "linear": null,
+  "inverse": null,
+  "subType": null,
+  "taker": 0.001,
+  "maker": 0.001,
+  "contractSize": null,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 0.001,
+   "price": 0.1,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 0.001,
+    "max": 900000.0
+   },
+   "price": {
+    "min": 0.1,
+    "max": 100000.0
+   },
+   "cost": {
+    "min": 5.0,
+    "max": 9000000.0
+   },
+   "market": {
+    "min": 0.0,
+    "max": 7155.34429707
+   }
+  },
+  "marginModes": {
+   "cross": false,
+   "isolated": false
+  },
+  "created": null,
+  "info": {
+   "symbol": "BNBUSDT",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "XRPUSDT",
+  "lowercaseId": "xrpusdt",
+  "symbol": "XRP/USDT",
+  "base": "XRP",
+  "quote": "USDT",
+  "settle": null,
+  "baseId": "XRP",
+  "quoteId": "USDT",
+  "settleId": null,
+  "type": "spot",
+  "spot": true,
+  "margin": true,
+  "swap": false,
+  "future": false,
+  "option": false,
+  "index": false,
+  "active": true,
+  "contract": false,
+  "linear": null,
+  "inverse": null,
+  "subType": null,
+  "taker": 0.001,
+  "maker": 0.001,
+  "contractSize": null,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 0.1,
+   "price": 0.0001,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 0.1,
+    "max": 9222449.0
+   },
+   "price": {
+    "min": 0.0001,
+    "max": 10000.0
+   },
+   "cost": {
+    "min": 5.0,
+    "max": 9000000.0
+   },
+   "market": {
+    "min": 0.0,
+    "max": 2983074.61422594
+   }
+  },
+  "marginModes": {
+   "cross": false,
+   "isolated": false
+  },
+  "created": null,
+  "info": {
+   "symbol": "XRPUSDT",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "ADAUSDT",
+  "lowercaseId": "adausdt",
+  "symbol": "ADA/USDT",
+  "base": "ADA",
+  "quote": "USDT",
+  "settle": null,
+  "baseId": "ADA",
+  "quoteId": "USDT",
+  "settleId": null,
+  "type": "spot",
+  "spot": true,
+  "margin": true,
+  "swap": false,
+  "future": false,
+  "option": false,
+  "index": false,
+  "active": true,
+  "contract": false,
+  "linear": null,
+  "inverse": null,
+  "subType": null,
+  "taker": 0.001,
+  "maker": 0.001,
+  "contractSize": null,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 0.1,
+   "price": 0.0001,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 0.1,
+    "max": 900000.0
+   },
+   "price": {
+    "min": 0.0001,
+    "max": 1000.0
+   },
+   "cost": {
+    "min": 5.0,
+    "max": 9000000.0
+   },
+   "market": {
+    "min": 0.0,
+    "max": 2182270.15271966
+   }
+  },
+  "marginModes": {
+   "cross": false,
+   "isolated": false
+  },
+  "created": null,
+  "info": {
+   "symbol": "ADAUSDT",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "DOGEUSDT",
+  "lowercaseId": "dogeusdt",
+  "symbol": "DOGE/USDT",
+  "base": "DOGE",
+  "quote": "USDT",
+  "settle": null,
+  "baseId": "DOGE",
+  "quoteId": "USDT",
+  "settleId": null,
+  "type": "spot",
+  "spot": true,
+  "margin": true,
+  "swap": false,
+  "future": false,
+  "option": false,
+  "index": false,
+  "active": true,
+  "contract": false,
+  "linear": null,
+  "inverse": null,
+  "subType": null,
+  "taker": 0.001,
+  "maker": 0.001,
+  "contractSize": null,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 1.0,
+   "price": 1e-05,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 1.0,
+    "max": 9000000.0
+   },
+   "price": {
+    "min": 1e-05,
+    "max": 1000.0
+   },
+   "cost": {
+    "min": 1.0,
+    "max": 9000000.0
+   },
+   "market": {
+    "min": 0.0,
+    "max": 28020341.59414225
+   }
+  },
+  "marginModes": {
+   "cross": false,
+   "isolated": false
+  },
+  "created": null,
+  "info": {
+   "symbol": "DOGEUSDT",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "SOLUSDT",
+  "lowercaseId": "solusdt",
+  "symbol": "SOL/USDT",
+  "base": "SOL",
+  "quote": "USDT",
+  "settle": null,
+  "baseId": "SOL",
+  "quoteId": "USDT",
+  "settleId": null,
+  "type": "spot",
+  "spot": true,
+  "margin": true,
+  "swap": false,
+  "future": false,
+  "option": false,
+  "index": false,
+  "active": true,
+  "contract": false,
+  "linear": null,
+  "inverse": null,
+  "subType": null,
+  "taker": 0.001,
+  "maker": 0.001,
+  "contractSize": null,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 0.001,
+   "price": 0.01,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 0.001,
+    "max": 90000.0
+   },
+   "price": {
+    "min": 0.01,
+    "max": 10000.0
+   },
+   "cost": {
+    "min": 5.0,
+    "max": 9000000.0
+   },
+   "market": {
+    "min": 0.0,
+    "max": 48647.01338075
+   }
+  },
+  "marginModes": {
+   "cross": false,
+   "isolated": false
+  },
+  "created": null,
+  "info": {
+   "symbol": "SOLUSDT",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "LTCUSDT",
+  "lowercaseId": "ltcusdt",
+  "symbol": "LTC/USDT",
+  "base": "LTC",
+  "quote": "USDT",
+  "settle": null,
+  "baseId": "LTC",
+  "quoteId": "USDT",
+  "settleId": null,
+  "type": "spot",
+  "spot": true,
+  "margin": true,
+  "swap": false,
+  "future": false,
+  "option": false,
+  "index": false,
+  "active": true,
+  "contract": false,
+  "linear": null,
+  "inverse": null,
+  "subType": null,
+  "taker": 0.001,
+  "maker": 0.001,
+  "contractSize": null,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 0.001,
+   "price": 0.01,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 0.001,
+    "max": 90000.0
+   },
+   "price": {
+    "min": 0.01,
+    "max": 100000.0
+   },
+   "cost": {
+    "min": 5.0,
+    "max": 9000000.0
+   },
+   "market": {
+    "min": 0.0,
+    "max": 5248.27221338
+   }
+  },
+  "marginModes": {
+   "cross": false,
+   "isolated": false
+  },
+  "created": null,
+  "info": {
+   "symbol": "LTCUSDT",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "BTCUSDT",
+  "lowercaseId": "btcusdt",
+  "symbol": "BTC/USDT:USDT",
+  "base": "BTC",
+  "quote": "USDT",
+  "settle": "USDT",
+  "baseId": "BTC",
+  "quoteId": "USDT",
+  "settleId": "USDT",
+  "type": "swap",
+  "spot": false,
+  "margin": false,
+  "swap": true,
+  "future": false,
+  "option": false,
+  "index": null,
+  "active": true,
+  "contract": true,
+  "linear": true,
+  "inverse": false,
+  "subType": "linear",
+  "taker": 0.0005,
+  "maker": 0.0002,
+  "contractSize": 1.0,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 0.001,
+   "price": 0.1,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 0.001,
+    "max": 1000.0
+   },
+   "price": {
+    "min": 556.8,
+    "max": 4529764.0
+   },
+   "cost": {
+    "min": 50.0,
+    "max": null
+   },
+   "market": {
+    "min": 0.001,
+    "max": 120.0
+   }
+  },
+  "marginModes": {
+   "cross": true,
+   "isolated": true
+  },
+  "created": 1567965300000,
+  "info": {
+   "symbol": "BTCUSDT",
+   "contractType": "PERPETUAL",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "ETHUSDT",
+  "lowercaseId": "ethusdt",
+  "symbol": "ETH/USDT:USDT",
+  "base": "ETH",
+  "quote": "USDT",
+  "settle": "USDT",
+  "baseId": "ETH",
+  "quoteId": "USDT",
+  "settleId": "USDT",
+  "type": "swap",
+  "spot": false,
+  "margin": false,
+  "swap": true,
+  "future": false,
+  "option": false,
+  "index": null,
+  "active": true,
+  "contract": true,
+  "linear": true,
+  "inverse": false,
+  "subType": "linear",
+  "taker": 0.0005,
+  "maker": 0.0002,
+  "contractSize": 1.0,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 0.001,
+   "price": 0.01,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 0.001,
+    "max": 10000.0
+   },
+   "price": {
+    "min": 39.86,
+    "max": 306177.0
+   },
+   "cost": {
+    "min": 20.0,
+    "max": null
+   },
+   "market": {
+    "min": 0.001,
+    "max": 2000.0
+   }
+  },
+  "marginModes": {
+   "cross": true,
+   "isolated": true
+  },
+  "created": 1574840700000,
+  "info": {
+   "symbol": "ETHUSDT",
+   "contractType": "PERPETUAL",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "BNBUSDT",
+  "lowercaseId": "bnbusdt",
+  "symbol": "BNB/USDT:USDT",
+  "base": "BNB",
+  "quote": "USDT",
+  "settle": "USDT",
+  "baseId": "BNB",
+  "quoteId": "USDT",
+  "settleId": "USDT",
+  "type": "swap",
+  "spot": false,
+  "margin": false,
+  "swap": true,
+  "future": false,
+  "option": false,
+  "index": null,
+  "active": true,
+  "contract": true,
+  "linear": true,
+  "inverse": false,
+  "subType": "linear",
+  "taker": 0.0005,
+  "maker": 0.0002,
+  "contractSize": 1.0,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 0.01,
+   "price": 0.01,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 0.01,
+    "max": 100000.0
+   },
+   "price": {
+    "min": 6.6,
+    "max": 100000.0
+   },
+   "cost": {
+    "min": 5.0,
+    "max": null
+   },
+   "market": {
+    "min": 0.01,
+    "max": 2000.0
+   }
+  },
+  "marginModes": {
+   "cross": true,
+   "isolated": true
+  },
+  "created": 1581321600000,
+  "info": {
+   "symbol": "BNBUSDT",
+   "contractType": "PERPETUAL",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "XRPUSDT",
+  "lowercaseId": "xrpusdt",
+  "symbol": "XRP/USDT:USDT",
+  "base": "XRP",
+  "quote": "USDT",
+  "settle": "USDT",
+  "baseId": "XRP",
+  "quoteId": "USDT",
+  "settleId": "USDT",
+  "type": "swap",
+  "spot": false,
+  "margin": false,
+  "swap": true,
+  "future": false,
+  "option": false,
+  "index": null,
+  "active": true,
+  "contract": true,
+  "linear": true,
+  "inverse": false,
+  "subType": "linear",
+  "taker": 0.0005,
+  "maker": 0.0002,
+  "contractSize": 1.0,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 0.1,
+   "price": 0.0001,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 0.1,
+    "max": 10000000.0
+   },
+   "price": {
+    "min": 0.0143,
+    "max": 100000.0
+   },
+   "cost": {
+    "min": 5.0,
+    "max": null
+   },
+   "market": {
+    "min": 0.1,
+    "max": 2000000.0
+   }
+  },
+  "marginModes": {
+   "cross": true,
+   "isolated": true
+  },
+  "created": 1578298800000,
+  "info": {
+   "symbol": "XRPUSDT",
+   "contractType": "PERPETUAL",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "ADAUSDT",
+  "lowercaseId": "adausdt",
+  "symbol": "ADA/USDT:USDT",
+  "base": "ADA",
+  "quote": "USDT",
+  "settle": "USDT",
+  "baseId": "ADA",
+  "quoteId": "USDT",
+  "settleId": "USDT",
+  "type": "swap",
+  "spot": false,
+  "margin": false,
+  "swap": true,
+  "future": false,
+  "option": false,
+  "index": null,
+  "active": true,
+  "contract": true,
+  "linear": true,
+  "inverse": false,
+  "subType": "linear",
+  "taker": 0.0005,
+  "maker": 0.0002,
+  "contractSize": 1.0,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 1.0,
+   "price": 0.0001,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 1.0,
+    "max": 30000000.0
+   },
+   "price": {
+    "min": 0.0001,
+    "max": 20000.0
+   },
+   "cost": {
+    "min": 5.0,
+    "max": null
+   },
+   "market": {
+    "min": 1.0,
+    "max": 3000000.0
+   }
+  },
+  "marginModes": {
+   "cross": true,
+   "isolated": true
+  },
+  "created": 1580457600000,
+  "info": {
+   "symbol": "ADAUSDT",
+   "contractType": "PERPETUAL",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "DOGEUSDT",
+  "lowercaseId": "dogeusdt",
+  "symbol": "DOGE/USDT:USDT",
+  "base": "DOGE",
+  "quote": "USDT",
+  "settle": "USDT",
+  "baseId": "DOGE",
+  "quoteId": "USDT",
+  "settleId": "USDT",
+  "type": "swap",
+  "spot": false,
+  "margin": false,
+  "swap": true,
+  "future": false,
+  "option": false,
+  "index": null,
+  "active": true,
+  "contract": true,
+  "linear": true,
+  "inverse": false,
+  "subType": "linear",
+  "taker": 0.0005,
+  "maker": 0.0002,
+  "contractSize": 1.0,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 1.0,
+   "price": 1e-05,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 1.0,
+    "max": 300000000.0
+   },
+   "price": {
+    "min": 1e-05,
+    "max": 30.0
+   },
+   "cost": {
+    "min": 5.0,
+    "max": null
+   },
+   "market": {
+    "min": 1.0,
+    "max": 30000000.0
+   }
+  },
+  "marginModes": {
+   "cross": true,
+   "isolated": true
+  },
+  "created": 1594371600000,
+  "info": {
+   "symbol": "DOGEUSDT",
+   "contractType": "PERPETUAL",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "SOLUSDT",
+  "lowercaseId": "solusdt",
+  "symbol": "SOL/USDT:USDT",
+  "base": "SOL",
+  "quote": "USDT",
+  "settle": "USDT",
+  "baseId": "SOL",
+  "quoteId": "USDT",
+  "settleId": "USDT",
+  "type": "swap",
+  "spot": false,
+  "margin": false,
+  "swap": true,
+  "future": false,
+  "option": false,
+  "index": null,
+  "active": true,
+  "contract": true,
+  "linear": true,
+  "inverse": false,
+  "subType": "linear",
+  "taker": 0.0005,
+  "maker": 0.0002,
+  "contractSize": 1.0,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 0.01,
+   "price": 0.01,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 0.01,
+    "max": 1000000.0
+   },
+   "price": {
+    "min": 0.42,
+    "max": 6857.0
+   },
+   "cost": {
+    "min": 5.0,
+    "max": null
+   },
+   "market": {
+    "min": 0.01,
+    "max": 80000.0
+   }
+  },
+  "marginModes": {
+   "cross": true,
+   "isolated": true
+  },
+  "created": 1600066800000,
+  "info": {
+   "symbol": "SOLUSDT",
+   "contractType": "PERPETUAL",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "LTCUSDT",
+  "lowercaseId": "ltcusdt",
+  "symbol": "LTC/USDT:USDT",
+  "base": "LTC",
+  "quote": "USDT",
+  "settle": "USDT",
+  "baseId": "LTC",
+  "quoteId": "USDT",
+  "settleId": "USDT",
+  "type": "swap",
+  "spot": false,
+  "margin": false,
+  "swap": true,
+  "future": false,
+  "option": false,
+  "index": null,
+  "active": true,
+  "contract": true,
+  "linear": true,
+  "inverse": false,
+  "subType": "linear",
+  "taker": 0.0005,
+  "maker": 0.0002,
+  "contractSize": 1.0,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 0.001,
+   "price": 0.01,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 0.001,
+    "max": 170000.0
+   },
+   "price": {
+    "min": 0.01,
+    "max": 100000.0
+   },
+   "cost": {
+    "min": 20.0,
+    "max": null
+   },
+   "market": {
+    "min": 0.001,
+    "max": 100000.0
+   }
+  },
+  "marginModes": {
+   "cross": true,
+   "isolated": true
+  },
+  "created": 1578557100000,
+  "info": {
+   "symbol": "LTCUSDT",
+   "contractType": "PERPETUAL",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ },
+ {
+  "id": "ETHBTC",
+  "lowercaseId": "ethbtc",
+  "symbol": "ETH/BTC",
+  "base": "ETH",
+  "quote": "BTC",
+  "settle": null,
+  "baseId": "ETH",
+  "quoteId": "BTC",
+  "settleId": null,
+  "type": "spot",
+  "spot": true,
+  "margin": true,
+  "swap": false,
+  "future": false,
+  "option": false,
+  "index": false,
+  "active": true,
+  "contract": false,
+  "linear": null,
+  "inverse": null,
+  "subType": null,
+  "taker": 0.001,
+  "maker": 0.001,
+  "contractSize": null,
+  "expiry": null,
+  "expiryDatetime": null,
+  "strike": null,
+  "optionType": null,
+  "precision": {
+   "amount": 0.001,
+   "price": 1e-05,
+   "base": 1e-08,
+   "quote": 1e-08
+  },
+  "limits": {
+   "leverage": {
+    "min": null,
+    "max": null
+   },
+   "amount": {
+    "min": 0.001,
+    "max": 100000.0
+   },
+   "price": {
+    "min": 1e-05,
+    "max": 922327.0
+   },
+   "cost": {
+    "min": 0.0001,
+    "max": 9000000.0
+   },
+   "market": {
+    "min": 0.0,
+    "max": 331.89036401
+   }
+  },
+  "marginModes": {
+   "cross": false,
+   "isolated": false
+  },
+  "created": null,
+  "info": {
+   "symbol": "ETHBTC",
+   "status": "TRADING"
+  },
+  "tierBased": false,
+  "percentage": true,
+  "feeSide": "get",
+  "stock": false
+ }
+]

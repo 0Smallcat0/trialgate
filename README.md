@@ -68,6 +68,24 @@ them (see [Serially correlated returns](#serially-correlated-returns)). The
 demo's source is also the integration example — swap its price series and its
 backtest for yours and the rest is unchanged.
 
+## Tried on 69 published strategies
+
+We ran every file in
+[freqtrade-strategies](https://github.com/freqtrade/freqtrade-strategies) through
+trialgate, with rules written down first and two years of data the optimizer
+never saw. 56 of them ran and traded as published:
+
+| | Strategies |
+| --- | ---: |
+| made money in 2021-2024 | 18 of 56 |
+| of those, made money in 2025-2026 | 3 of 18 |
+| passed every rule after tuning | 0 of 69 |
+
+![Return per year before and after 2025, one dot per strategy](study/chart.png)
+
+[The study](study/README.md) names every strategy, shows where the test
+itself is too strict, and has the script to run it again.
+
 ## Quickstart
 
 Register every backtest as it runs, then judge the one you would trade. Save
