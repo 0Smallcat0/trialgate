@@ -1,5 +1,3 @@
-fs/user_data/strategies/Bandtastic.py
-fs/user_data/strategies/Supertrend.py
-fs/user_data/strategies/berlinguyinca/BinHV45.py
-fs/user_data/strategies/berlinguyinca/Low_BB.py
-fs/user_data/strategies/berlinguyinca/ReinforcedSmoothScalp.py
+fs/user_data/strategies/berlinguyinca/CCIStrategy.py
+fs/user_data/strategies/berlinguyinca/Scalp.py
+fs/user_data/strategies/futures/FSupertrendStrategy.py
