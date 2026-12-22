@@ -28,10 +28,7 @@ jobs:
             done
           done
           mkdir small && python3 repo/study/collect.py all --write small
-          for folder in all/*/; do
-            mkdir -p "small/$(basename "$folder")"
-            cp "$folder"/result.json "$folder"/log.txt "small/$(basename "$folder")/" || true
-          done
+          jq -s . all/*/result.json > small/results.json
       - uses: actions/upload-artifact@v4
         with:
           name: small
