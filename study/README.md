@@ -49,8 +49,9 @@ Five strategies with a known answer went through the same steps. All enter at ra
 | PlantedEdge90 | skips up to 90% | +973% | passes the luck gates, rejected by the cost gate |
 | PlantedEdge100 | skips up to 100% | +1,960% | survives, correctly |
 
-PlantedEdge100 shows that the full rule can say yes; it was added after the other results were in. PlantedEdge90 got a wrong answer. The rule turned away a strategy that made ten
-times its money on new data, so "none of 69" shows how strict the rule is as much as
+PlantedEdge100 shows that the full rule can say yes. It was added after the other results
+were in. PlantedEdge90 got a wrong answer: the rule turned away a strategy that made ten
+times its money on new data. So "none of 69" shows how strict the rule is as much as
 how weak the strategies are. The cause is the deflated Sharpe ratio: it raises the bar by
 how much the 100 results differ, and tuning a stop loss makes them differ a lot. The data
 gate is strict too: it wants 1,000 days with a closed trade in four years, and only 3 of
