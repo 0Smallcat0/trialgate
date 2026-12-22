@@ -28,6 +28,8 @@ HERE = Path(__file__).resolve().parent
 
 OUT_OF_MEMORY = re.compile(r"MemoryError|Terminated|SIGKILL|exit -9|Unable to allocate")
 
+ERROR_LINE = re.compile(r"[A-Za-z_.]*(Error|Exception): ")
+
 
 class StepFailed(Exception):
     pass
@@ -96,10 +98,9 @@ class Runner:
         if done.returncode == -9:
             raise StepFailed("killed: out of memory (exit -9)")
         if done.returncode != 0 or "Fatal exception" in text:
-            tail = [
-                line for line in text.splitlines() if re.match(r"^\w*(Error|Exception)\b", line)
-            ]
-            reason = tail or errors or text.strip().splitlines()[-1:]
+            lines = text.strip().splitlines()
+            raised = [line for line in lines if ERROR_LINE.match(line)]
+            reason = raised or errors or lines[-1:]
             raise StepFailed(reason[-1].strip()[:300] if reason else f"exit {done.returncode}")
         return text
 
