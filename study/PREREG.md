@@ -111,5 +111,5 @@ files that ran to the end, are run again from a fresh download. The verdicts mus
 4. **`lookahead-analysis` was not run.** No file would otherwise have survived or
    fallen under "fails on new data", which is when the rule asks for it.
 5. **One repeat got a longer time limit.** ASDTSRockwellTrading took 68 minutes in the
-   first run and passed 100 on the runner of the repeat, so it was repeated once more
-   with 220 minutes. Nothing else about it changed.
+   first run and passed 100 on the runner of the repeat, so it was started once more
+   with 220 minutes (run 51170578758). Nothing else about it changed.

@@ -147,20 +147,22 @@ study/run.sh MultiMa        # one strategy, about 10 minutes with the download
 study/run.sh                # all of them, about two days on 4 cores
 ```
 
-It needs Linux and Python 3.12, and no account or key. For your own strategy, run your hyperopt as usual and then:
+It needs Linux and Python 3.12, and no account or key. For your own strategy, run your
+hyperopt as usual and then:
 
 ```bash
 pip install trialgate
 trialgate import-freqtrade user_data/hyperopt_results --registry state/registry.jsonl
 ```
 
+It prints the command that judges the setting freqtrade picked.
+
 Three strategies drawn at random were run again on fresh machines with a fresh download of
-the prices. BinHV27 gave the same
-numbers. SwingHighToSky got the same verdict with other numbers (+4% instead of +6% on new
-data): that machine had memory for two workers instead of four, and freqtrade then
-tries other settings. So read a tuned number as one draw. The as-published numbers involve
-no tuning. ASDTSRockwellTrading ran past the time limit on the second machine and is
-being repeated with a longer one.
+the prices. BinHV27 gave the same numbers. SwingHighToSky got the same verdict with other
+numbers (+4% instead of +6% on new data): that machine had memory for two workers instead
+of four, and freqtrade then tries other settings. So read a tuned number as one draw. The
+as-published numbers involve no tuning. ASDTSRockwellTrading, which loses everything as
+published, ran past the 100 minutes on the second machine, so its tuning is not repeated.
 
 This is a test on one set of coins and two periods. It is not investment advice, and a
 strategy that failed here may do better on other coins.
