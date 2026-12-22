@@ -12,7 +12,13 @@ import json
 import sys
 from pathlib import Path
 
-CONTROLS = {"PlantedEdge.py", "PlantedEdge60.py", "PlantedEdge90.py", "PureNoise.py"}
+CONTROLS = {
+    "PlantedEdge.py",
+    "PlantedEdge60.py",
+    "PlantedEdge90.py",
+    "PlantedEdge100.py",
+    "PureNoise.py",
+}
 FIELDS = (
     "strategy file folder market timeframe verdict trials workers trades_in_sample "
     "days_with_a_close pbo deflated_sharpe deflated_sharpe_2x_costs profit_in_sample "

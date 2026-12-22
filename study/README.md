@@ -16,8 +16,8 @@ large coins (four for the 1-minute strategies), over 2021-2024 and then over Jan
 ![Return per year before and after 2025, one dot per strategy](chart.png)
 
 The eight coins fell 56% on average in the second period, and nearly all of these strategies
-can only buy. That explains part of the losses. 30 of the 56 did worse than just
-holding the coins.
+can only buy. That explains part of the losses, but 30 of the 56 did worse than just
+holding the coins. In 2021-2024, when the coins rose, 55 of the 56 did worse than holding them.
 
 ## What was done
 
