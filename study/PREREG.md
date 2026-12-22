@@ -105,3 +105,11 @@ files that ran to the end, are run again from a fresh download. The verdicts mus
 2. **Fewer workers when memory runs out.** Some files need more than the runner's
    16 GB with four hyperopt workers and killed the machine. They are run again
    with two workers, or one. `results.csv` gives the number.
+3. **The repeat was drawn before the last files finished.** The three strategies were
+   drawn from the 50 that had finished by 19:05 UTC on 22 December 2026. The draw is
+   in `study/RUN`.
+4. **`lookahead-analysis` was not run.** No file would otherwise have survived or
+   fallen under "fails on new data", which is when the rule asks for it.
+5. **One repeat got a longer time limit.** ASDTSRockwellTrading took 68 minutes in the
+   first run and passed 100 on the runner of the repeat, so it was repeated once more
+   with 220 minutes. Nothing else about it changed.

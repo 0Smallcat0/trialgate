@@ -1,5 +1,7 @@
 """Every fixed choice of the study in one place. PREREG.md explains them."""
 
+import os
+
 STRATEGIES_REPO = "https://github.com/freqtrade/freqtrade-strategies"
 STRATEGIES_COMMIT = "0e5ccccd543c2b1311b6efe829f419237cb5a26f"
 
@@ -17,7 +19,7 @@ LOSS = "SharpeHyperOptLossDaily"
 FEE = {"spot": 0.001, "futures": 0.0005}  # Binance base rate, per side
 WALLET = 10_000
 BACKTEST_LIMIT = 60 * 60  # seconds, for one backtest
-HYPEROPT_LIMIT = 100 * 60  # seconds, for the 100 epochs
+HYPEROPT_LIMIT = int(os.environ.get("HYPEROPT_MINUTES", "100")) * 60  # for the 100 epochs
 
 # Files whose own repository folder is named "lookahead_bias".
 LOOKAHEAD_DIR = "lookahead_bias"

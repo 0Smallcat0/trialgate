@@ -79,9 +79,11 @@ jobs:
           path: data
       - name: Run it without a network
         run: |
+          MINUTES="$(sed -n 's/^# minutes: //p' repo/study/RUN)"
+          MINUTES="${MINUTES:-100}"
           run="$(which python) repo/study/run_one.py ${{ matrix.file }} --data data --out out"
           sudo systemd-run --scope -p MemoryMax=14G -p MemorySwapMax=0 -p OOMPolicy=continue \
-            unshare --net sh -c "ip link set lo up && sudo -u $USER HOME=$HOME $run"
+            unshare --net sh -c "ip link set lo up && sudo -u $USER HOME=$HOME HYPEROPT_MINUTES=$MINUTES $run"
       - name: Name the artifact
         if: always()
         id: name
