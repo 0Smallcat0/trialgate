@@ -1,0 +1,44 @@
+name: Study results
+
+# Gathers the runs listed in study/RUNS into one table. Runs no strategy code.
+on:
+  push:
+    branches: ["study/**"]
+    paths: ["study/RUNS"]
+
+permissions:
+  actions: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Gather
+        run: |
+          git clone -q https://github.com/0Smallcat0/trialgate repo
+          git -C repo checkout -q "$GITHUB_SHA"
+          # Later runs replace earlier ones, file by file.
+          for run in $(grep -oE '^[0-9]+' repo/study/RUNS); do
+            gh run download "$run" -R "$GITHUB_REPOSITORY" -p 'result-*' -D "part/$run"
+            for folder in part/"$run"/result-*/*/; do
+              name=$(basename "$folder")
+              if [ -f "$folder/result.json" ]; then rm -rf "all/$name"; mkdir -p all; cp -r "$folder" "all/$name"; fi
+            done
+          done
+          mkdir small && python3 repo/study/collect.py all --write small
+          for folder in all/*/; do
+            mkdir -p "small/$(basename "$folder")"
+            cp "$folder"/result.json "$folder"/log.txt "small/$(basename "$folder")/" || true
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: small
+          path: small
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: registries
+          path: all
+          retention-days: 90
