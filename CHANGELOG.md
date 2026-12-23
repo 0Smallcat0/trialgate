@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (not yet on PyPI)
 
 ### Added
 
@@ -19,6 +19,28 @@
 - `import-freqtrade` reads a `.fthypt` file one epoch at a time instead of loading
   it whole. With every trade of every epoch in it, the file of a strategy that trades
   often runs to gigabytes.
+- `verify` and `verify_chain()` also check every stored returns and costs file
+  against its record, so an edited or missing one is a FAIL.
+- PBO no longer depends on registration order when columns tie for best in
+  sample: the tied column that ranks worst out of sample is counted.
+
+### Fixed
+
+- `append_trial()` refuses returns that are not finite or are below -1.0. A NaN
+  or infinity was accepted and then broke every later evaluation of the
+  append-only registry.
+- `evaluate_gates()` refuses a `pbo`, `deflated_sharpe` or `stop_breach`
+  outside [0, 1] instead of judging it.
+- Errors name the problem: a candidate whose returns never change, a
+  `periods_per_year` below 1, `mutation-check` without pytest, and a registry
+  that is not UTF-8.
+- The message for trials without stored returns no longer says to register them
+  again, which cannot work in an append-only log.
+- A closed pipe (`trialgate ... | head`) no longer prints an error.
+- README: the `live-check` and Optuna examples run as printed. From a running
+  peak the stop-line case is 28%, not 23% (23% was daily monitoring).
+- The license is declared in the SPDX form, ahead of setuptools dropping the old
+  one.
 
 ## 0.6.0
 
