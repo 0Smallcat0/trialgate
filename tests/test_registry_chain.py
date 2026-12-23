@@ -319,6 +319,8 @@ def test_two_processes_appending_keep_one_chain(tmp_path: Path) -> None:
         "import sys\n"
         "from datetime import UTC, datetime\n"
         "from trialgate import append_trial\n"
+        "print('ready', flush=True)\n"
+        "sys.stdin.readline()\n"
         "now = datetime(2026, 1, 1, tzinfo=UTC)\n"
         "for i in range(10):\n"
         "    append_trial(sys.argv[1], recorded_at=now, code_version='t', strategy_id='s',\n"
@@ -327,10 +329,25 @@ def test_two_processes_appending_keep_one_chain(tmp_path: Path) -> None:
         "        period_returns=[i, 0.1])\n"
     )
     writers = [
-        subprocess.Popen([sys.executable, "-c", script, str(path), name]) for name in ("a", "b")
+        subprocess.Popen(
+            [sys.executable, "-c", script, str(path), name],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        for name in ("a", "b")
     ]
+    for writer in writers:
+        assert writer.stdout is not None
+        assert writer.stdout.readline() == "ready\n"
+    for writer in writers:
+        assert writer.stdin is not None
+        writer.stdin.write("go\n")
+        writer.stdin.flush()
+    for writer in writers:
+        writer.communicate(timeout=60)
 
-    assert [writer.wait(timeout=60) for writer in writers] == [0, 0]
+    assert [writer.returncode for writer in writers] == [0, 0]
     assert verify_chain(path).ok
     trials = load_trials(path)
     assert [trial.trial_id for trial in trials] == list(range(1, 21))
