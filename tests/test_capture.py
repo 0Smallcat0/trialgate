@@ -21,7 +21,7 @@ from trialgate import (
     load_trials,
     performance_matrix,
 )
-from trialgate.capture import OptunaRecorder
+from trialgate.capture import ImportReport, OptunaRecorder
 from trialgate.registry import TrialRegistryError
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -126,15 +126,14 @@ def test_importing_again_adds_only_new_epochs(tmp_path: Path) -> None:
     assert "0 new" in import_freqtrade_results(results, registry).summary()
 
 
-def test_an_account_that_ends_below_zero_is_refused_whole(tmp_path: Path) -> None:
+def test_an_epoch_that_ends_below_zero_is_still_a_trial(tmp_path: Path) -> None:
     results = _write_fthypt(
         tmp_path / "run.fthypt", [_epoch(1, []), _epoch(2, [("2024-01-10", -1500.0)])]
     )
     registry = tmp_path / "registry.jsonl"
 
-    with pytest.raises(TrialRegistryError, match="below zero by 2024-01-10"):
-        import_freqtrade_results(results, registry)
-    assert not registry.exists()
+    assert len(import_freqtrade_results(results, registry).appended) == 2
+    assert performance_matrix(registry)[-1][1] == pytest.approx(-1.5)
 
 
 def test_a_hyperopt_into_the_locked_holdout_is_refused_whole(tmp_path: Path) -> None:
@@ -398,6 +397,41 @@ def test_backfilling_a_study_skips_what_the_callback_already_registered(tmp_path
     assert len(report.appended) == 2
     assert report.already_registered == 2
     assert len(load_trials(registry)) == 4
+
+
+def _import(study: _Study, registry: Path) -> ImportReport:
+    return import_optuna_study(
+        study,
+        registry,
+        strategy_id="rsi",
+        universe=("SPY",),
+        data_start=datetime(2015, 1, 1, tzinfo=UTC),
+        data_end=datetime(2024, 12, 31, tzinfo=UTC),
+        cost_assumptions={"round_trip_bps": "10"},
+    )
+
+
+def test_a_trial_that_cannot_be_registered_does_not_leave_a_short_count(tmp_path: Path) -> None:
+    """Stopping at trial 2 left a registry that judged the winner against two trials, not four."""
+
+    registry = tmp_path / "registry.jsonl"
+    study = _Study(
+        "s4",
+        [
+            _Trial(n, {"x": n}, _State.COMPLETE, [1.0], {"period_returns": [0.01, value]})
+            for n, value in enumerate([0.02, -1.2, float("nan"), 0.03])
+        ],
+    )
+
+    with pytest.raises(TrialRegistryError, match="s4 trial 2: period_returns must be finite"):
+        _import(study, registry)
+    assert not registry.exists()
+
+    study.trials[2].user_attrs = {}
+    assert len(_import(study, registry).appended) == 4
+    # Once a trial is in, its series is not read from the study again.
+    study.trials[3].user_attrs["period_returns"] = [0.01, float("nan")]
+    assert _import(study, registry).already_registered == 4
 
 
 def test_a_study_over_the_locked_holdout_fails_before_the_first_trial(tmp_path: Path) -> None:

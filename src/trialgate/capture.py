@@ -32,7 +32,13 @@ from pathlib import Path
 from typing import Any, Protocol, TypeGuard
 
 from trialgate.holdout import require_data_allowed
-from trialgate.registry import TrialRecord, TrialRegistryError, append_trial, load_trials
+from trialgate.registry import (
+    TrialRecord,
+    TrialRegistryError,
+    append_trial,
+    checked_series,
+    load_trials,
+)
 
 CAPTURE_SOURCE = "capture_source"
 _FREQTRADE_TIME = "%Y-%m-%d %H:%M:%S"
@@ -235,13 +241,32 @@ class OptunaRecorder:
             return None
         source = f"optuna:{study_name}#{trial.number}"
         with self._lock:
-            if self._seen is None:
-                self._seen = _registered_sources(self.registry)
-            if source in self._seen:
+            seen = self._registered()
+            if source in seen:
                 return None
             record = self._append(study_name, trial, state, source)
-            self._seen.add(source)
+            seen.add(source)
             return record
+
+    def _registered(self) -> set[str]:
+        if self._seen is None:
+            self._seen = _registered_sources(self.registry)
+        return self._seen
+
+    def check(self, study_name: str, trial: Any) -> None:
+        """Raise, naming the trial, if ``record`` would have to refuse its series."""
+
+        if _state_name(trial) not in {"COMPLETE", "PRUNED"}:
+            return
+        with self._lock:
+            if f"optuna:{study_name}#{trial.number}" in self._registered():
+                return
+        returns = self.returns(trial)
+        try:
+            checked_series(returns, None if returns is None else self.costs(trial))
+        except TrialRegistryError as error:
+            msg = f"optuna study {study_name} trial {trial.number}: {error}"
+            raise TrialRegistryError(msg) from error
 
     def _append(self, study_name: str, trial: Any, state: str, source: str) -> TrialRecord:
         values = trial.values if state == "COMPLETE" else None
@@ -294,7 +319,9 @@ def import_optuna_study(
     """Register a study that already ran, e.g. one loaded from its storage.
 
     Same rules as ``OptunaRecorder``; trials the recorder already registered
-    are skipped, so the two can be mixed.
+    are skipped, so the two can be mixed. If one trial's series cannot be
+    registered (it holds NaN, say), nothing is written and the error names the
+    trial: a registry with only the trials before it would understate N.
     """
 
     recorder = OptunaRecorder(
@@ -311,7 +338,10 @@ def import_optuna_study(
     )
     appended: list[TrialRecord] = []
     skipped = 0
-    for trial in study.get_trials(deepcopy=False):
+    trials = study.get_trials(deepcopy=False)
+    for trial in trials:
+        recorder.check(study.study_name, trial)
+    for trial in trials:
         record = recorder.record(study.study_name, trial)
         if record is not None:
             appended.append(record)
@@ -531,11 +561,6 @@ def _daily_returns(
         if fees is not None:
             costs.append(fees[index] / equity)
         equity += value
-    if equity < 0.0:
-        # append_trial refuses a return below -100%; refuse here, before any
-        # epoch is written, rather than halfway through the file.
-        msg = f"{where}: the account is below zero by {last}"
-        raise TrialRegistryError(msg)
     return returns, (costs if fees is not None else None)
 
 

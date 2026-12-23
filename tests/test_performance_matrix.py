@@ -147,7 +147,7 @@ def test_short_series_are_rejected_at_registration(tmp_path: Path) -> None:
         _append(tmp_path / "registry.jsonl", "too short", [0.01])
 
 
-@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf"), -1.01])
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
 def test_unusable_returns_are_rejected_at_registration(tmp_path: Path, bad: float) -> None:
     """The log is append-only, so one accepted NaN stopped every later evaluation."""
 
@@ -161,11 +161,36 @@ def test_unusable_returns_are_rejected_at_registration(tmp_path: Path, bad: floa
     assert [row[1] for row in performance_matrix(registry_path)] == _series(3)
 
 
-def test_losing_everything_can_still_be_registered(tmp_path: Path) -> None:
-    registry_path = tmp_path / "registry.jsonl"
-    _append(registry_path, "wiped out", [0.01, -1.0, 0.0])
+@pytest.mark.parametrize("loss", [-1.0, -1.0000000000000002, -1.3])
+def test_losing_everything_or_more_can_still_be_registered(tmp_path: Path, loss: float) -> None:
+    """A leveraged day can lose more than the account; refusing it would hide a trial from N."""
 
-    assert [row[0] for row in performance_matrix(registry_path)] == [0.01, -1.0, 0.0]
+    registry_path = tmp_path / "registry.jsonl"
+    _append(registry_path, "wiped out", [0.01, loss, 0.0])
+
+    assert [row[0] for row in performance_matrix(registry_path)] == [0.01, loss, 0.0]
+
+
+def test_an_old_registry_that_holds_nan_names_the_trial(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """0.6 accepted NaN; evaluating such a registry ended in a traceback without the trial."""
+
+    registry_path = tmp_path / "registry.jsonl"
+    _append(registry_path, "good", _series(1))
+    with monkeypatch.context() as patch:
+        patch.setattr("trialgate.registry.checked_series", lambda returns, costs: (returns, costs))
+        _append(registry_path, "bad", [float("nan"), *_series(2)[1:]])
+
+    with pytest.raises(TrialRegistryError, match=r"trial ids \[2\] hold NaN or infinity"):
+        performance_matrix(registry_path)
+
+
+def test_number_strings_are_read_as_numbers(tmp_path: Path) -> None:
+    registry_path = tmp_path / "registry.jsonl"
+    _append(registry_path, "from a csv row", ["0.01", "-0.02"])  # type: ignore[list-item]
+
+    assert performance_matrix(registry_path) == [[0.01], [-0.02]]
 
 
 def test_missing_returns_advice_works(tmp_path: Path) -> None:

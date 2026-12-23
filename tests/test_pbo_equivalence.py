@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import random
 import statistics
+from fractions import Fraction
 from itertools import combinations, permutations
 
 import pytest
@@ -111,3 +112,52 @@ def test_column_order_does_not_change_pbo_when_trials_tie_in_sample() -> None:
 
     assert len(values) == 1
     assert values.pop() == pytest.approx(_reference_pbo(matrix, block_count=8))
+
+
+def _exact_pbo(matrix: list[list[float]], *, block_count: int) -> float:
+    """CSCV in rational numbers: equal Sharpes are equal, whatever the platform rounds."""
+
+    columns = range(len(matrix[0]))
+    size = len(matrix) // block_count
+
+    def score(column: int, blocks: tuple[int, ...]) -> Fraction:
+        values = [
+            Fraction(row[column]) for b in blocks for row in matrix[b * size : (b + 1) * size]
+        ]
+        mean = sum(values, Fraction(0)) / len(values)
+        spread = sum(((v - mean) ** 2 for v in values), Fraction(0)) / len(values)
+        # Orders like the Sharpe ratio and needs no square root.
+        return mean * abs(mean) / spread
+
+    combos = list(combinations(range(block_count), block_count // 2))
+    overfit_count = 0
+    for train in combos:
+        test = tuple(b for b in range(block_count) if b not in train)
+        in_sample = [score(c, train) for c in columns]
+        out_of_sample = [score(c, test) for c in columns]
+        best = max(in_sample)
+        chosen = min(o for i, o in zip(in_sample, out_of_sample, strict=True) if i == best)
+        rank = 1 + sum(o < chosen for o in out_of_sample)
+        overfit_count += rank / (len(matrix[0]) + 1) <= 0.5
+    return overfit_count / len(combos)
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_ties_are_found_although_rounding_hides_them(seed: int) -> None:
+    """Two trials that differ only in the first block score the same wherever it is left out.
+
+    Each column is shifted by its own first value, so the two scores differ in
+    the last bits. Missing the tie made PBO too low, by an amount that depended
+    on the platform.
+    """
+
+    rng = random.Random(seed)
+    first = [rng.gauss(0.001, 0.01) for _ in range(48)]
+    second = [rng.gauss(0.001, 0.01) for _ in range(8)] + first[8:]
+    matrix = [
+        [first[row], second[row], *(rng.gauss(0.0, 0.01) for _ in range(3))] for row in range(48)
+    ]
+
+    assert probability_of_backtest_overfitting(matrix, block_count=6).pbo == pytest.approx(
+        _exact_pbo(matrix, block_count=6)
+    )

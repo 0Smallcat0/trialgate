@@ -530,7 +530,7 @@ OK    state/registry.jsonl
       40 trials, sealed against edits: 1-39
       head: dd6ec370f6b46c91652e61e7682d37c1efdfd7110563af305020f4155fd1f8a8
       trials 40-40 are still editable and truncation is undetectable; commit this
-      file after every run
+      file, with its .returns and .costs folders, after every run
 ```
 
 Exit status is 0 when intact and 1 when not (a path with no file counts as

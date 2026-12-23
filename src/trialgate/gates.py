@@ -231,7 +231,7 @@ def evaluate_registry(
             f"trial {candidate_trial_id} returned {candidate_returns[0]:g} in every period; "
             "a constant series has no Sharpe ratio to judge"
         )
-        raise ValueError(msg)
+        raise ValidationInputError(msg)
     trial_sharpes = [
         sharpe_ratio([row[column] for row in matrix], periods_per_year=periods_per_year)
         for column in range(len(matrix[0]))
