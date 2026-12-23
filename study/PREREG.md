@@ -117,3 +117,6 @@ files that ran to the end, are run again from a fresh download. The verdicts mus
    only the gate at twice the costs. `PlantedEdge100` skips up to all of the losing entries and
    answers one question: is there any edge the full rule accepts? This paragraph was
    committed before it ran, and its result is reported whichever way it falls.
+7. **A baseline of random entries was added after all results were in.** `random_entries.py`
+   runs 1,000 bots that buy at random hours, because one random control does not show
+   how much luck varies. It changes no verdict.

@@ -22,7 +22,8 @@ CONTROLS = {
 FIELDS = (
     "strategy file folder market timeframe verdict trials workers trades_in_sample "
     "days_with_a_close pbo deflated_sharpe deflated_sharpe_2x_costs profit_in_sample "
-    "profit_holdout published_profit_in_sample published_profit_holdout coins_held_in_sample "
+    "profit_holdout published_profit_in_sample published_profit_holdout "
+    "published_trades_in_sample published_trades_holdout coins_held_in_sample "
     "coins_held_holdout trialgate_qualified note"
 ).split()
 
@@ -75,6 +76,8 @@ def flat(row: dict, biased: set[str]) -> dict:
         "profit_holdout": number(row.get("tuned_holdout", {}).get("profit")),
         "published_profit_in_sample": number(published.get("profit")),
         "published_profit_holdout": number(row.get("published_holdout", {}).get("profit")),
+        "published_trades_in_sample": published.get("trades", ""),
+        "published_trades_holdout": row.get("published_holdout", {}).get("trades", ""),
         "coins_held_in_sample": number(published.get("coins_held")),
         "coins_held_holdout": number(row.get("published_holdout", {}).get("coins_held")),
         "trialgate_qualified": row.get("qualified", ""),
