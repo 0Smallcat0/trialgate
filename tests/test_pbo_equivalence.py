@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import random
 import statistics
-from itertools import combinations
+from itertools import combinations, permutations
 
 import pytest
 
@@ -51,7 +51,8 @@ def _reference_pbo(performance_matrix: list[list[float]], *, block_count: int) -
         ]
         train_scores = [column_sharpe(train_rows, column) for column in range(strategies)]
         test_scores = [column_sharpe(test_rows, column) for column in range(strategies)]
-        best = max(range(strategies), key=lambda column: train_scores[column])
+        # Of the columns tied for best in sample, the one that did worst out of sample.
+        best = max(range(strategies), key=lambda c: (train_scores[c], -test_scores[c]))
         rank = 1 + sum(1 for score in test_scores if score < test_scores[best])
         if rank / (strategies + 1) <= 0.5:
             overfit_count += 1
@@ -86,3 +87,27 @@ def test_constant_columns_score_zero_like_the_reference() -> None:
     assert probability_of_backtest_overfitting(matrix, block_count=8).pbo == pytest.approx(
         _reference_pbo(matrix, block_count=8)
     )
+
+
+def test_column_order_does_not_change_pbo_when_trials_tie_in_sample() -> None:
+    """Two trials flat over the same blocks both score zero there and tie for best.
+
+    Taking the first of them made PBO depend on which was registered first.
+    """
+
+    rng = random.Random(3)
+    matrix = []
+    for row in range(64):
+        flat = (row // 8) % 2 == 0
+        first, second = (0.0 if flat else rng.gauss(0.0, 0.01) for _ in range(2))
+        matrix.append([first, second, -0.01 + rng.gauss(0.0, 0.001)])
+
+    values = {
+        probability_of_backtest_overfitting(
+            [[row[i] for i in order] for row in matrix], block_count=8
+        ).pbo
+        for order in permutations(range(3))
+    }
+
+    assert len(values) == 1
+    assert values.pop() == pytest.approx(_reference_pbo(matrix, block_count=8))

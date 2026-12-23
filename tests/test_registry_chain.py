@@ -9,6 +9,7 @@ import pytest
 from trialgate import (
     RegistryTamperError,
     TrialRecord,
+    TrialRegistryError,
     append_trial,
     load_trials,
     verify_chain,
@@ -225,3 +226,71 @@ def test_cli_errors_are_one_line_not_a_traceback(
     assert code == 1
     err = capsys.readouterr().err
     assert err.startswith("error: ") and "Traceback" not in err
+
+
+def _append_series(path: Path, seed: int) -> None:
+    append_trial(
+        path,
+        recorded_at=_NOW,
+        code_version="abc1234",
+        strategy_id="daily_trend_ensemble",
+        parameters={"seed": str(seed)},
+        universe=("BTCUSDT",),
+        data_start=_NOW - timedelta(days=400),
+        data_end=_NOW - timedelta(days=10),
+        cost_assumptions={"fee_bps": "10"},
+        metrics={},
+        operator_note="",
+        period_returns=[0.01 * seed, -0.02, 0.005],
+        period_costs=[0.001, 0.0, 0.0],
+    )
+
+
+@pytest.mark.parametrize("folder", ["returns", "costs"])
+@pytest.mark.parametrize(
+    ("content", "problem"),
+    [
+        (b"[1.0, 2.0]", "has been edited since"),
+        (b"\xff\xfe", "has been edited since"),
+        (None, "is missing"),
+    ],
+)
+def test_verify_reports_an_edited_or_missing_series(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    folder: str,
+    content: bytes | None,
+    problem: str,
+) -> None:
+    """The record's hash is only evidence if the audit looks at the file it covers."""
+
+    registry_path = tmp_path / "registry.jsonl"
+    _append_series(registry_path, 1)
+    _append_series(registry_path, 2)
+    assert verify_chain(registry_path).ok
+
+    series = tmp_path / f"registry.jsonl.{folder}" / "1.json"
+    if content is None:
+        series.unlink()
+    else:
+        series.write_bytes(content)
+
+    report = verify_chain(registry_path)
+    assert not report.ok
+    assert report.problem is not None and problem in report.problem
+    assert main(["verify", str(registry_path)]) == 1
+    assert "trial 1" in capsys.readouterr().err
+
+
+def test_bytes_that_are_not_utf8_are_reported_not_raised(tmp_path: Path) -> None:
+    registry_path = tmp_path / "registry.jsonl"
+    _append(registry_path, "first")
+    with registry_path.open("ab") as handle:
+        handle.write(b"\xff\xfe\n")
+
+    report = verify_chain(registry_path)
+
+    assert not report.ok
+    assert report.problem is not None and "not valid UTF-8" in report.problem
+    with pytest.raises(TrialRegistryError, match="not valid UTF-8"):
+        load_trials(registry_path)

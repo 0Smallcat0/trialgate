@@ -116,6 +116,9 @@ def sharpe_ratio(returns: list[float], *, periods_per_year: int) -> float:
     Sharpe in the registry by up to 20%.
     """
 
+    if periods_per_year < 1:
+        msg = f"periods_per_year must be at least 1, got {periods_per_year}"
+        raise ValidationInputError(msg)
     if len(returns) < 2:
         return 0.0
     stdev = statistics.stdev(returns)
@@ -406,6 +409,9 @@ def probability_of_backtest_overfitting(
     C(S, S/2) symmetric train/test partitions, and returns the fraction where
     the in-sample-best configuration ranks in the bottom half out-of-sample.
 
+    When several configurations tie for the in-sample best, the one that did
+    worst out-of-sample is taken, so the order of the columns cannot move PBO.
+
     Rows beyond the largest multiple of ``block_count`` — the MOST RECENT
     ``T mod S`` observations — are dropped to keep blocks equal; compare
     ``result.observations`` against ``len(performance_matrix)`` to see how
@@ -469,8 +475,12 @@ def probability_of_backtest_overfitting(
         test_blocks = tuple(block for block in range(block_count) if block not in train_set)
         train_scores = _split_sharpes(block_sums, block_squares, shifts, train_blocks, split_size)
         test_scores = _split_sharpes(block_sums, block_squares, shifts, test_blocks, split_size)
-        best_in_sample = max(range(strategies), key=lambda column: train_scores[column])
-        best_out_of_sample = test_scores[best_in_sample]
+        best_in_sample = max(train_scores)
+        best_out_of_sample = min(
+            test
+            for train, test in zip(train_scores, test_scores, strict=True)
+            if train == best_in_sample
+        )
         # Ties rank against the chosen trial: duplicated columns (a parameter
         # that changes nothing) would otherwise lift it past the median and
         # lower PBO; this way PBO equals that of the distinct trials.

@@ -126,6 +126,17 @@ def test_importing_again_adds_only_new_epochs(tmp_path: Path) -> None:
     assert "0 new" in import_freqtrade_results(results, registry).summary()
 
 
+def test_an_account_that_ends_below_zero_is_refused_whole(tmp_path: Path) -> None:
+    results = _write_fthypt(
+        tmp_path / "run.fthypt", [_epoch(1, []), _epoch(2, [("2024-01-10", -1500.0)])]
+    )
+    registry = tmp_path / "registry.jsonl"
+
+    with pytest.raises(TrialRegistryError, match="below zero by 2024-01-10"):
+        import_freqtrade_results(results, registry)
+    assert not registry.exists()
+
+
 def test_a_hyperopt_into_the_locked_holdout_is_refused_whole(tmp_path: Path) -> None:
     holdout = tmp_path / "holdout.json"
     initialize_holdout(

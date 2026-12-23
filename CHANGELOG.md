@@ -19,6 +19,40 @@
 - `import-freqtrade` reads a `.fthypt` file one epoch at a time instead of loading
   it whole. With every trade of every epoch in it, the file of a strategy that trades
   often runs to gigabytes.
+- The build needs setuptools 77 or later and declares the license as an SPDX
+  expression; setuptools stops building the old form in February 2027.
+
+### Fixed
+
+- `append_trial()` refuses `period_returns` that hold NaN, infinity or a return
+  below -100%. The log is append-only, so one such trial stopped every later
+  `evaluate_registry()` on that registry. `import-freqtrade` refuses an account
+  that ends below zero before it writes any epoch. In an Optuna study the
+  callback now raises on such a series, as it already did for unusable costs.
+- `verify_chain()` and `trialgate verify` also check the stored return and cost
+  series against the hashes in their records, and report an edited or missing
+  file. They used to print OK. The `.returns` and `.costs` folders therefore
+  have to travel with the registry file.
+- A registry that is not valid UTF-8 is reported by `verify_chain()` and raises
+  `TrialRegistryError` elsewhere, instead of `UnicodeDecodeError`.
+- PBO no longer depends on the order of the trials when several tie for the best
+  in-sample Sharpe: the one that did worst out of sample is taken, as ties out
+  of sample already counted against the chosen trial. PBO can only rise from
+  this, and only on such ties. The figures printed in the README do not change.
+- `evaluate_gates()` raises when `pbo`, `deflated_sharpe` or `stop_breach` is
+  outside [0, 1]; `pbo=-1` used to pass. NaN still fails its gate.
+- `sharpe_ratio()` and `evaluate_registry()` name a `periods_per_year` below 1
+  instead of failing with a math error.
+- `evaluate_registry()` names the trial when the candidate's returns are constant.
+- The error for trials without stored returns no longer advises registering them
+  again, which cannot work in an append-only log.
+- `mutation-check` says so when pytest is not installed, instead of reporting
+  that the tests fail.
+- README and `trialgate.risk`: the chance that the example strategy falls 15%
+  from its peak is 28%, not 23%. The old figure looked at the account once a
+  day and was compared with 8.1%, which is for continuous monitoring. README
+  examples: how to make the live returns file, what the Optuna block needs, and
+  that `mutation-check` and `cleanroom-check` are run from a clone.
 
 ## 0.6.0
 
