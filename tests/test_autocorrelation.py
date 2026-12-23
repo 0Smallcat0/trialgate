@@ -440,11 +440,11 @@ def test_warning_survives_autocorrelations_with_no_valid_annualization(tmp_path:
     come back, with the warning and without the annualized figure.
     """
 
-    candidate = [0.28, -1.89, -0.02, -1.15, -0.18, -0.42, 0.07, -0.78]
+    candidate = [0.028, -0.189, -0.002, -0.115, -0.018, -0.042, 0.007, -0.078]
     with pytest.raises(ValidationInputError, match="non-positive variance"):
         lo_annualized_sharpe(candidate, periods_per_year=12)
     registry = tmp_path / "registry.jsonl"
-    other = [0.5, -0.3, 0.2, 0.1, -0.4, 0.3, 0.0, -0.1]
+    other = [0.05, -0.03, 0.02, 0.01, -0.04, 0.03, 0.0, -0.01]
     for config, returns in enumerate((candidate, other)):
         append_trial(
             registry,

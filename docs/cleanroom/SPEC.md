@@ -14,7 +14,10 @@ were computed elsewhere against thresholds and returns a report.
 ## Inputs
 
 - `observations`: how many periods carried evidence (a whole number >= 0).
-- `pbo`: probability of backtest overfitting, a number in [0, 1].
+- `pbo`: probability of backtest overfitting, a number in [0, 1]. It arrives
+  already computed. For the record, the computation settles ties this way: when
+  several columns are tied for best in sample, the one that ranks worst out of
+  sample is counted.
 - `deflated_sharpe`: deflated Sharpe ratio, a number in [0, 1].
 - `stop_breach`: probability of touching the stop line, a number in [0, 1], or
   `None` when no stop-loss policy was given.

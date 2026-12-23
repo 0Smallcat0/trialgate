@@ -293,3 +293,13 @@ def test_undeclared_costs_name_at_most_five_trials(tmp_path: Path) -> None:
 
     assert detail(five).endswith("left it out of their returns: 1, 2, 3, 4, 5")
     assert detail(six).endswith("left it out of their returns: 1, 2, 3, 4, 5...")
+
+
+@pytest.mark.parametrize("name", ["pbo", "deflated_sharpe", "stop_breach"])
+def test_a_probability_outside_zero_to_one_is_refused(name: str) -> None:
+    inputs = {"observations": 2000, "pbo": 0.01, "deflated_sharpe": 0.99, "stop_breach": 0.01}
+    for edge in (0.0, 1.0):
+        evaluate_gates(**{**inputs, name: edge})  # type: ignore[arg-type]
+    for outside in (-1e-9, 1.0 + 1e-9):
+        with pytest.raises(ValueError, match="probabilities"):
+            evaluate_gates(**{**inputs, name: outside})  # type: ignore[arg-type]

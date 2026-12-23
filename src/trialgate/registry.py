@@ -152,17 +152,23 @@ def trial_count(path: str | Path) -> int:
 
 
 def verify_chain(path: str | Path) -> ChainReport:
-    """Audit the registry's hash chain without raising.
+    """Audit the registry's hash chain and stored series without raising.
 
-    Returns a report suitable for a third party: whether the chain is intact,
-    how many trials are cryptographically sealed against edits, and the
-    current head. Use this to check a registry someone handed you.
+    Returns a report suitable for a third party: whether the chain is intact and
+    every returns and costs file still matches its record, how many trials are
+    cryptographically sealed against edits, and the current head. Use this to
+    check a registry someone handed you.
     """
 
     registry_path = Path(path)
     try:
         records, head = _scan(registry_path)
-    except TrialRegistryError as exc:
+        for record in records:
+            if record.returns_sha256 is not None:
+                _load_returns(registry_path, record)
+            if record.costs_sha256 is not None:
+                _load_costs(registry_path, record)
+    except (TrialRegistryError, OSError) as exc:
         return ChainReport(
             path=str(registry_path),
             ok=False,
@@ -253,6 +259,12 @@ def append_trial(
     if period_returns is not None and len(period_returns) < 2:
         msg = "period_returns must contain at least 2 observations"
         raise TrialRegistryError(msg)
+    if period_returns is not None and not all(
+        math.isfinite(value) and value >= -1.0 for value in period_returns
+    ):
+        # The log is append-only: one such row would break every later evaluation.
+        msg = "period_returns must be finite and not below -1.0, which is losing everything"
+        raise TrialRegistryError(msg)
     if period_costs is not None:
         if period_returns is None or len(period_costs) != len(period_returns):
             msg = (
@@ -342,8 +354,9 @@ def performance_matrix(
             f"{len(missing)} of {len(trials)} registered trials have no stored "
             f"period_returns (trial ids {missing[:5]}{'...' if len(missing) > 5 else ''}); "
             "a matrix built from the rest would be a flattering subset of the "
-            "registry, which voids gate 3. Re-register them with period_returns, "
-            "or pass strategy_id to select a family that has them."
+            "registry, which voids gate 3. The log is append-only, so registering them "
+            "again does not help: start a new registry and re-run every trial. If they "
+            "belong to another strategy, pass strategy_id to leave them out."
         )
         raise TrialRegistryError(msg)
 
@@ -379,19 +392,7 @@ def load_period_costs(path: str | Path, trial_id: int) -> list[float] | None:
             continue
         if trial.costs_sha256 is None:
             return None
-        costs_path = _costs_path(registry_path, trial_id)
-        if not costs_path.exists():
-            msg = f"trial {trial_id} records stored costs, but {costs_path} is missing"
-            raise TrialRegistryError(msg)
-        text = costs_path.read_text(encoding="utf-8")
-        if _sha256(text) != trial.costs_sha256:
-            msg = (
-                f"{costs_path} does not match the SHA-256 recorded for trial {trial_id}; "
-                "the cost series has been edited since it was registered, so every gate "
-                "verdict derived from it is void"
-            )
-            raise RegistryTamperError(msg)
-        return [float(value) for value in json.loads(text)]
+        return _load_costs(registry_path, trial)
     msg = f"trial {trial_id} is not registered in {registry_path}"
     raise TrialRegistryError(msg)
 
@@ -405,19 +406,38 @@ def _costs_path(registry_path: Path, trial_id: int) -> Path:
 
 
 def _load_returns(registry_path: Path, trial: TrialRecord) -> list[float]:
-    returns_path = _returns_path(registry_path, trial.trial_id)
-    if not returns_path.exists():
-        msg = f"trial {trial.trial_id} records stored returns, but {returns_path} is missing"
+    return _load_series(
+        _returns_path(registry_path, trial.trial_id),
+        trial.trial_id,
+        trial.returns_sha256,
+        kind="return",
+    )
+
+
+def _load_costs(registry_path: Path, trial: TrialRecord) -> list[float]:
+    return _load_series(
+        _costs_path(registry_path, trial.trial_id),
+        trial.trial_id,
+        trial.costs_sha256,
+        kind="cost",
+    )
+
+
+def _load_series(path: Path, trial_id: int, sha256: str | None, *, kind: str) -> list[float]:
+    """A stored series, checked against the SHA-256 in its trial's chained record."""
+
+    if not path.exists():
+        msg = f"trial {trial_id} records stored {kind}s, but {path} is missing"
         raise TrialRegistryError(msg)
-    text = returns_path.read_text(encoding="utf-8")
-    if _sha256(text) != trial.returns_sha256:
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != sha256:
         msg = (
-            f"{returns_path} does not match the SHA-256 recorded for trial "
-            f"{trial.trial_id}; the return series has been edited since it was "
-            "registered, so every gate verdict derived from it is void"
+            f"{path} does not match the SHA-256 recorded for trial {trial_id}; "
+            f"the {kind} series has been edited since it was registered, so every gate "
+            "verdict derived from it is void"
         )
         raise RegistryTamperError(msg)
-    return [float(value) for value in json.loads(text)]
+    return [float(value) for value in json.loads(data)]
 
 
 def _sha256(text: str) -> str:
@@ -432,9 +452,12 @@ def _scan(path: str | Path) -> tuple[tuple[TrialRecord, ...], str]:
         return (), _GENESIS
     records: list[TrialRecord] = []
     running = _GENESIS
-    for line_number, line in enumerate(
-        registry_path.read_text(encoding="utf-8").splitlines(), start=1
-    ):
+    try:
+        text = registry_path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        msg = f"{registry_path} is not UTF-8 text"
+        raise TrialRegistryError(msg) from exc
+    for line_number, line in enumerate(text.splitlines(), start=1):
         if not line.strip():
             continue
         try:

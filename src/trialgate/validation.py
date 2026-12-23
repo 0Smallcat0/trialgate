@@ -469,7 +469,11 @@ def probability_of_backtest_overfitting(
         test_blocks = tuple(block for block in range(block_count) if block not in train_set)
         train_scores = _split_sharpes(block_sums, block_squares, shifts, train_blocks, split_size)
         test_scores = _split_sharpes(block_sums, block_squares, shifts, test_blocks, split_size)
-        best_in_sample = max(range(strategies), key=lambda column: train_scores[column])
+        # Columns tied for best in sample: count the one that did worst out of
+        # sample, so the answer does not depend on which was registered first.
+        top = max(train_scores)
+        tied = (column for column in range(strategies) if train_scores[column] == top)
+        best_in_sample = min(tied, key=lambda column: test_scores[column])
         best_out_of_sample = test_scores[best_in_sample]
         # Ties rank against the chosen trial: duplicated columns (a parameter
         # that changes nothing) would otherwise lift it past the median and

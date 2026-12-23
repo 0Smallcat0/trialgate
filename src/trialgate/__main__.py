@@ -34,7 +34,9 @@ and its verdicts must match the original's at every threshold.
 from __future__ import annotations
 
 import argparse
+import errno
 import json
+import os
 import sys
 from collections.abc import Sequence
 from datetime import UTC, datetime
@@ -154,10 +156,29 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     try:
-        return _run(args)
+        status = _run(args)
+        sys.stdout.flush()
+        return status
     except _USER_ERRORS as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        if _is_closed_pipe(exc):
+            # The reader (``| head``) left. Point stdout at nothing so that the
+            # flush at exit does not raise again.
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        else:
+            print(f"error: {exc}", file=sys.stderr)
         return 1
+
+
+def _is_closed_pipe(exc: Exception) -> bool:
+    if isinstance(exc, BrokenPipeError):
+        return True
+    # Windows reports the same thing as EINVAL with no file name.
+    return (
+        sys.platform == "win32"
+        and isinstance(exc, OSError)
+        and exc.errno == errno.EINVAL
+        and exc.filename is None
+    )
 
 
 def _run(args: argparse.Namespace) -> int:
