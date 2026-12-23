@@ -19,6 +19,28 @@ The eight coins fell 56% on average in the second period, and nearly all of thes
 can only buy. That explains part of the losses, but 30 of the 56 did worse than just
 holding the coins. In 2021-2024, when the coins rose, 55 of the 56 did worse than holding them.
 
+## Compared with buying at random hours
+
+[random_entries.py](random_entries.py) runs 1,000 bots that buy at random hours, hold for two
+days, and pay the same fees on the same eight coins. It was written after the results were in.
+
+| | 2021-2024 | 2025-2026 |
+| --- | ---: | ---: |
+| Random bots that made money | 997 of 1,000 | 0 of 1,000 |
+| Median random bot | +190% | -66% |
+| Strategies above that median | 6 of 56 | 34 of 56 |
+| The same, for the 18 that made money in 2021-2024 | 6 of 18 | 17 of 18 |
+
+In 2021-2024 almost anything that bought these coins made money, so a profit in that period says
+little. The 18 were not only lucky either: afterwards all but one did better than the median
+random bot. The bad results repeated best: every strategy that lost money in the first period
+lost money in the second.
+
+Trading often was the clearest warning sign. Of the 28 strategies with the fewest trades in
+2021-2024, 15 made money in that period. Of the 28 with the most, 3 did. Their median is 9,147
+trades. At 0.10% per side on an eighth of the account, that is more than twice the account
+in fees.
+
 ## What was done
 
 Each file was backtested as published. Then freqtrade's hyperopt tried 100 settings on
@@ -48,6 +70,10 @@ Five strategies with a known answer went through the same steps. All enter at ra
 | PlantedEdge60 | skips up to 60% | +13% | rejected |
 | PlantedEdge90 | skips up to 90% | +973% | passes the luck gates, rejected by the cost gate |
 | PlantedEdge100 | skips up to 100% | +1,960% | survives, correctly |
+
+PREREG.md says the study does not count if `PlantedEdge` fails, and it failed. So the verdict
+column says more about the rule than about the strategies. The returns are plain backtests
+and do not use the rule.
 
 PlantedEdge100 shows that the full rule can say yes. It was added after the other results
 were in. PlantedEdge90 got a wrong answer: the rule turned away a strategy that made ten
