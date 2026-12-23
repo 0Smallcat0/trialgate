@@ -251,14 +251,20 @@ that closes trades most days.
 
 With Optuna, register every trial as the study runs. trialgate does not import
 Optuna; your objective stores the returns, and what execution cost in each
-period, on the trial. To run this block, `pip install optuna` and put
-`import random` and `my_backtest()` from the quickstart above it:
+period, on the trial. `pip install optuna` for this one:
 
 ```python
+import random
 from datetime import UTC, datetime
 
 import optuna
 from trialgate import OptunaRecorder, sharpe_ratio
+
+
+def my_backtest(lookback):  # the quickstart's stand-in again
+    rng = random.Random(lookback)
+    costs = [0.0025 if rng.random() < 0.05 else 0.0 for _ in range(1600)]
+    return [rng.gauss(0.0004, 0.01) - cost for cost in costs], costs
 
 
 def objective(trial):
@@ -269,7 +275,7 @@ def objective(trial):
 
 
 recorder = OptunaRecorder(
-    "state/registry.jsonl",
+    "state/optuna.jsonl",
     strategy_id="daily_trend",
     universe=("BTCUSDT",),
     data_start=datetime(2019, 1, 1, tzinfo=UTC),
@@ -329,9 +335,13 @@ PENDING  live deviation (gate 6): 30 of 90 periods inside the locked bands so fa
          (cumulative +2.14%, drawdown 4.56%, longest losing run 4)
 ```
 
-A series averaging −0.8% a day (a bug, or costs far above the model; here the
-same line with `Random(1)` and `-0.008`) was stopped on day 10, and the command
-exits 1:
+A series averaging −0.8% a day (a bug, or costs far above the model) was
+stopped on day 10, and the command exits 1:
+
+```bash
+python -c "import random; r = random.Random(1); print(*[r.gauss(-0.008, 0.01) for _ in range(30)], sep='\n', file=open('bad_returns.txt', 'w'))"
+trialgate live-check state/live_bands.json bad_returns.txt
+```
 
 ```
 STOP  live deviation (gate 6): period 10 of 90, cumulative return -8.82% < -8.68%
@@ -388,8 +398,8 @@ exists to prevent.
   returns that do not look like the backtest, which is what gate 6 stops.
 - **It does not cap how much of the profit came from a few days.** On
   simulated strategies whose edge is real by construction (1,000 independent
-  days at an annual Sharpe of 1.0), the best five days are a median 28% of the
-  profit, and removing the best 21 (2.1% of days) erases it. A fixed threshold
+  days at an annual Sharpe of 1.0, annualized with √365), the best five days are a median 28% of the
+  profit, and removing the best 22 (2.2% of days) erases it. A fixed threshold
   on that rejects good strategies for being volatile; the DSR's skew and
   kurtosis terms and PBO's time blocks already price a profit that sits in a
   few periods.
@@ -591,8 +601,16 @@ A gate is software, and a gate with a blind spot approves every strategy that
 lands in it. `mutation-check` breaks a gate on purpose in three ways (a number
 changes, a branch takes the other side, a comparison moves by one step) and
 runs your tests against each broken copy; it exits 1 if any test run stays
-green. Run the two commands of this section from a clone, after
-`pip install -e ".[dev]"`; the 0.6.0 package on PyPI does not have them:
+green.
+
+The 0.6.0 package on PyPI does not have the two commands of this section. Run
+them from a clone:
+
+```bash
+git clone https://github.com/0Smallcat0/trialgate
+cd trialgate
+pip install -e ".[dev]"
+```
 
 ```bash
 python -m trialgate mutation-check src/trialgate/gates.py \

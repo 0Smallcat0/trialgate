@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (not yet on PyPI)
 
 ### Added
 
@@ -53,6 +53,9 @@
   day and was compared with 8.1%, which is for continuous monitoring. README
   examples: how to make the live returns file, what the Optuna block needs, and
   that `mutation-check` and `cleanroom-check` are run from a clone.
+- A closed pipe (`trialgate ... | head`) no longer prints an error.
+- README: the best-days figure is annualized with √365, and it takes 22 days,
+  not 21, to erase the profit.
 
 ## 0.6.0
 
