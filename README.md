@@ -251,13 +251,20 @@ that closes trades most days.
 
 With Optuna, register every trial as the study runs. trialgate does not import
 Optuna; your objective stores the returns, and what execution cost in each
-period, on the trial (`my_backtest()` as in the quickstart):
+period, on the trial. `pip install optuna` for this one:
 
 ```python
+import random
 from datetime import UTC, datetime
 
 import optuna
 from trialgate import OptunaRecorder, sharpe_ratio
+
+
+def my_backtest(lookback):  # the quickstart's stand-in again
+    rng = random.Random(lookback)
+    costs = [0.0025 if rng.random() < 0.05 else 0.0 for _ in range(1600)]
+    return [rng.gauss(0.0004, 0.01) - cost for cost in costs], costs
 
 
 def objective(trial):
@@ -268,7 +275,7 @@ def objective(trial):
 
 
 recorder = OptunaRecorder(
-    "state/registry.jsonl",
+    "state/optuna.jsonl",
     strategy_id="daily_trend",
     universe=("BTCUSDT",),
     data_start=datetime(2019, 1, 1, tzinfo=UTC),
@@ -315,9 +322,11 @@ the whole horizon carries one 5% false-alarm budget rather than 5% per period.
 The lock file refuses to be rewritten with different arguments, and
 `--registry` on the check recomputes the bands to confirm nobody edited them.
 Then feed it the live or paper returns as they arrive (a JSON list, one number
-per line, or a CSV whose last column is the return):
+per line, or a CSV whose last column is the return). To try it, make 30 days of
+made-up returns first:
 
 ```bash
+python -c "import random; r=random.Random(7); open('live_returns.txt','w').write(''.join(f'{r.gauss(0.0004,0.01)}\n' for _ in range(30)))"
 trialgate live-check state/live_bands.json live_returns.txt --registry state/registry.jsonl
 ```
 
@@ -328,6 +337,11 @@ PENDING  live deviation (gate 6): 30 of 90 periods inside the locked bands so fa
 
 A series averaging −0.8% a day (a bug, or costs far above the model) was
 stopped on day 10, and the command exits 1:
+
+```bash
+python -c "import random; r=random.Random(1); open('bad_returns.txt','w').write(''.join(f'{r.gauss(-0.008,0.01)}\n' for _ in range(30)))"
+trialgate live-check state/live_bands.json bad_returns.txt
+```
 
 ```
 STOP  live deviation (gate 6): period 10 of 90, cumulative return -8.82% < -8.68%
@@ -384,8 +398,8 @@ exists to prevent.
   returns that do not look like the backtest, which is what gate 6 stops.
 - **It does not cap how much of the profit came from a few days.** On
   simulated strategies whose edge is real by construction (1,000 independent
-  days at an annual Sharpe of 1.0), the best five days are a median 28% of the
-  profit, and removing the best 21 (2.1% of days) erases it. A fixed threshold
+  days at an annual Sharpe of 1.0, annualized with √365), the best five days are a median 28% of the
+  profit, and removing the best 22 (2.2% of days) erases it. A fixed threshold
   on that rejects good strategies for being volatile; the DSR's skew and
   kurtosis terms and PBO's time blocks already price a profit that sits in a
   few periods.
@@ -419,7 +433,7 @@ detail says what volatility would survive and the position size that gets
 there (`size x0.53`, say).
 
 That gate measures loss from starting equity, not drawdown from a running
-peak. The two differ by roughly 3× (23% against 8.1% in the case above), so
+peak. The two differ by roughly 3× (28% against 8.1% in the case above), so
 quoting one for the other is the easy way to be confidently wrong. The
 from-peak variant is absent rather than approximated: the cheap route through
 Lehoczky's expected first-passage time overstated by 3× in the low-probability
@@ -550,8 +564,9 @@ matrix built from the rest would be a flattering subset of the registry, which
 voids gate 3.
 ```
 
-Each series is hashed into its chained record, so editing one after the fact is
-detected the same way editing a record is.
+Each series is hashed into its chained record. `verify` and `evaluate` both fail
+when a returns or costs file has been edited or is missing, so commit the
+`.returns` and `.costs` folders together with the registry.
 
 Existing registries need no migration. Pre-chain records carry no `prev_hash`
 but are still hashed into the chain, so **the first chained append seals the
@@ -587,7 +602,16 @@ A gate is software, and a gate with a blind spot approves every strategy that
 lands in it. `mutation-check` breaks a gate on purpose in three ways (a number
 changes, a branch takes the other side, a comparison moves by one step) and
 runs your tests against each broken copy; it exits 1 if any test run stays
-green:
+green.
+
+`mutation-check` and `cleanroom-check` are not in PyPI 0.6.0. Run them from a
+clone:
+
+```bash
+git clone https://github.com/0Smallcat0/trialgate
+cd trialgate
+pip install -e ".[dev]"
+```
 
 ```bash
 python -m trialgate mutation-check src/trialgate/gates.py \
@@ -598,9 +622,9 @@ python -m trialgate mutation-check src/trialgate/gates.py \
 ```
 
 ```
-OK    constant: caught 9 of 9
-OK    branch: caught 7 of 7
-OK    boundary: caught 9 of 9
+OK    constant: caught 11 of 11
+OK    branch: caught 10 of 10
+OK    boundary: caught 11 of 11
 ALL THREE KINDS CAUGHT
 ```
 
@@ -610,8 +634,8 @@ below 100% (some changes are equivalent and cannot be caught). Every survivor is
 listed with its line. Run on its own `gates.py` it found a default PBO ceiling,
 a stop-breach ceiling and gate 9's stress arithmetic that no test pinned; those
 are now in `tests/test_gate_boundaries.py`. The run still lists survivors in
-`gates.py` outside the thresholds (a default block count, a horizon default, two
-boundaries in warning text); they are not hidden.
+`gates.py` outside the thresholds (a horizon default, two indexes where any
+choice gives the same answer, two checks in warning text); they are not hidden.
 
 `cleanroom-check` is the other half of the same idea: have a second party
 rebuild `evaluate_gates` from [docs/cleanroom/SPEC.md](docs/cleanroom/SPEC.md)

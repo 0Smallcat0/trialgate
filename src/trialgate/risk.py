@@ -17,7 +17,7 @@ survives into the next strategy.
 
 This gate is deliberately not a drawdown-from-peak statistic, and the
 difference is not cosmetic: measured from a running peak instead of from
-starting equity, that same Sharpe-1.0 strategy breaches 15% about 23% of the
+starting equity, that same Sharpe-1.0 strategy breaches 15% about 28% of the
 time -- roughly three times the from-start answer. Quoting one number for the
 other is the easiest way to be confidently wrong here. What this module
 computes is the thing operators actually write into a risk policy: a loss
