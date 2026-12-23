@@ -32,9 +32,9 @@ days, and pay the same fees on the same eight coins. It was written after the re
 | The same, for the 18 that made money in 2021-2024 | 6 of 18 | 17 of 18 |
 
 In 2021-2024 almost anything that bought these coins made money, so a profit in that period says
-little. The 18 were not only lucky either: afterwards all but one did better than the median
-random bot. The bad results repeated best: every strategy that lost money in the first period
-lost money in the second.
+little. It was not worthless either: afterwards 17 of the 18 did better than the median random
+bot, against 17 of the 38 that had lost money. Every strategy that lost money in the first
+period lost money in the second.
 
 Trading often was the clearest warning sign. Of the 28 strategies with the fewest trades in
 2021-2024, 15 made money in that period. Of the 28 with the most, 3 did. Their median is 9,147
