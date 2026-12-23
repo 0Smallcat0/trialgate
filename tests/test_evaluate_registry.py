@@ -8,7 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from trialgate import append_trial, evaluate_registry, load_trials, performance_matrix
+from trialgate import (
+    append_trial,
+    evaluate_registry,
+    load_trials,
+    performance_matrix,
+    sharpe_ratio,
+)
 
 _NOW = datetime(2026, 7, 2, 12, 0, tzinfo=UTC)
 _START = datetime(2019, 1, 1, tzinfo=UTC)
@@ -250,3 +256,48 @@ def test_more_assumed_trials_can_only_make_the_verdict_harsher(tmp_path: Path) -
         return next(check for check in report.checks if check.gate.startswith("DSR")).observed
 
     assert dsr_for(12) < dsr_for(1)
+
+
+def test_a_constant_candidate_is_named(tmp_path: Path) -> None:
+    registry_path = tmp_path / "registry.jsonl"
+    _register_noise_sweep(registry_path, configs=3)
+    append_trial(
+        registry_path,
+        recorded_at=_NOW,
+        code_version="test",
+        strategy_id="noise",
+        parameters={},
+        universe=("SYNTH",),
+        data_start=_START,
+        data_end=_END,
+        cost_assumptions={},
+        metrics={},
+        operator_note="never traded",
+        period_returns=[0.001] * 300,
+    )
+
+    with pytest.raises(ValueError, match=r"trial 4 returned 0\.001 in every period"):
+        evaluate_registry(
+            registry_path,
+            candidate_trial_id=4,
+            periods_per_year=252,
+            effective_trials=4,
+            block_count=4,
+        )
+
+
+@pytest.mark.parametrize("periods_per_year", [0, -1])
+def test_an_impossible_periods_per_year_is_named(tmp_path: Path, periods_per_year: int) -> None:
+    registry_path = tmp_path / "registry.jsonl"
+    _register_noise_sweep(registry_path, configs=3)
+
+    with pytest.raises(ValueError, match="periods_per_year must be at least 1"):
+        evaluate_registry(
+            registry_path,
+            candidate_trial_id=1,
+            periods_per_year=periods_per_year,
+            effective_trials=3,
+            block_count=4,
+        )
+    with pytest.raises(ValueError, match="periods_per_year must be at least 1"):
+        sharpe_ratio([0.01, -0.01, 0.02], periods_per_year=periods_per_year)

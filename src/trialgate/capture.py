@@ -531,6 +531,11 @@ def _daily_returns(
         if fees is not None:
             costs.append(fees[index] / equity)
         equity += value
+    if equity < 0.0:
+        # append_trial refuses a return below -100%; refuse here, before any
+        # epoch is written, rather than halfway through the file.
+        msg = f"{where}: the account is below zero by {last}"
+        raise TrialRegistryError(msg)
     return returns, (costs if fees is not None else None)
 
 

@@ -117,7 +117,8 @@ def evaluate_gates(
     Feed the honest numbers: ``observations`` from the actual data span,
     ``pbo`` from probability_of_backtest_overfitting() over ALL registered
     trials, ``deflated_sharpe`` from deflated_sharpe_ratio() using the
-    registry's full trial count. Flattering inputs void the report.
+    registry's full trial count. Flattering inputs void the report, and a
+    probability outside [0, 1] raises. NaN fails its gate.
 
     ``stop_breach`` (gate 7) is optional here because it needs a stop-loss
     policy this function is not given; supply it from
@@ -125,6 +126,14 @@ def evaluate_gates(
     derives both moments from the registered return series.
     """
 
+    for name, value in (
+        ("pbo", pbo),
+        ("deflated_sharpe", deflated_sharpe),
+        ("stop_breach", stop_breach),
+    ):
+        if value is not None and (value < 0.0 or value > 1.0):
+            msg = f"{name} is a probability and must be in [0, 1], got {value}"
+            raise ValueError(msg)
     checks = _checks(observations, pbo, deflated_sharpe, min_observations, max_pbo, min_dsr)
     if stop_breach is not None:
         checks = (*checks, _stop_check(stop_breach, max_stop_breach, ""))
@@ -217,6 +226,12 @@ def evaluate_registry(
     matrix = performance_matrix(path, strategy_id=strategy_id)
     candidate_column = trial_ids.index(candidate_trial_id)
     candidate_returns = [row[candidate_column] for row in matrix]
+    if min(candidate_returns) == max(candidate_returns):
+        msg = (
+            f"trial {candidate_trial_id} returned {candidate_returns[0]:g} in every period; "
+            "a constant series has no Sharpe ratio to judge"
+        )
+        raise ValueError(msg)
     trial_sharpes = [
         sharpe_ratio([row[column] for row in matrix], periods_per_year=periods_per_year)
         for column in range(len(matrix[0]))

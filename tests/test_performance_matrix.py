@@ -145,3 +145,36 @@ def test_empty_registry_is_rejected(tmp_path: Path) -> None:
 def test_short_series_are_rejected_at_registration(tmp_path: Path) -> None:
     with pytest.raises(TrialRegistryError, match="at least 2 observations"):
         _append(tmp_path / "registry.jsonl", "too short", [0.01])
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf"), -1.01])
+def test_unusable_returns_are_rejected_at_registration(tmp_path: Path, bad: float) -> None:
+    """The log is append-only, so one accepted NaN stopped every later evaluation."""
+
+    registry_path = tmp_path / "registry.jsonl"
+    _append(registry_path, "good", _series(1))
+
+    with pytest.raises(TrialRegistryError, match="index 5"):
+        _append(registry_path, "bad", [*_series(2)[:5], bad, *_series(2)[6:]])
+
+    _append(registry_path, "also good", _series(3))
+    assert [row[1] for row in performance_matrix(registry_path)] == _series(3)
+
+
+def test_losing_everything_can_still_be_registered(tmp_path: Path) -> None:
+    registry_path = tmp_path / "registry.jsonl"
+    _append(registry_path, "wiped out", [0.01, -1.0, 0.0])
+
+    assert [row[0] for row in performance_matrix(registry_path)] == [0.01, -1.0, 0.0]
+
+
+def test_missing_returns_advice_works(tmp_path: Path) -> None:
+    """It said to re-register the trials, which left the old rows in the log."""
+
+    registry_path = tmp_path / "registry.jsonl"
+    _append(registry_path, "no returns", None)
+    _append(registry_path, "again, with returns", _series(1))
+
+    with pytest.raises(TrialRegistryError, match="start a new registry") as refused:
+        performance_matrix(registry_path)
+    assert "Re-register them" not in str(refused.value)

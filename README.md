@@ -251,7 +251,8 @@ that closes trades most days.
 
 With Optuna, register every trial as the study runs. trialgate does not import
 Optuna; your objective stores the returns, and what execution cost in each
-period, on the trial (`my_backtest()` as in the quickstart):
+period, on the trial. To run this block, `pip install optuna` and put
+`import random` and `my_backtest()` from the quickstart above it:
 
 ```python
 from datetime import UTC, datetime
@@ -315,9 +316,11 @@ the whole horizon carries one 5% false-alarm budget rather than 5% per period.
 The lock file refuses to be rewritten with different arguments, and
 `--registry` on the check recomputes the bands to confirm nobody edited them.
 Then feed it the live or paper returns as they arrive (a JSON list, one number
-per line, or a CSV whose last column is the return):
+per line, or a CSV whose last column is the return). The first line here makes
+up 30 days to try it on:
 
 ```bash
+python -c "import random; r = random.Random(7); print(*[r.gauss(0.0004, 0.01) for _ in range(30)], sep='\n', file=open('live_returns.txt', 'w'))"
 trialgate live-check state/live_bands.json live_returns.txt --registry state/registry.jsonl
 ```
 
@@ -326,8 +329,9 @@ PENDING  live deviation (gate 6): 30 of 90 periods inside the locked bands so fa
          (cumulative +2.14%, drawdown 4.56%, longest losing run 4)
 ```
 
-A series averaging −0.8% a day (a bug, or costs far above the model) was
-stopped on day 10, and the command exits 1:
+A series averaging −0.8% a day (a bug, or costs far above the model; here the
+same line with `Random(1)` and `-0.008`) was stopped on day 10, and the command
+exits 1:
 
 ```
 STOP  live deviation (gate 6): period 10 of 90, cumulative return -8.82% < -8.68%
@@ -419,7 +423,7 @@ detail says what volatility would survive and the position size that gets
 there (`size x0.53`, say).
 
 That gate measures loss from starting equity, not drawdown from a running
-peak. The two differ by roughly 3× (23% against 8.1% in the case above), so
+peak. The two differ by roughly 3× (28% against 8.1% in the case above), so
 quoting one for the other is the easy way to be confidently wrong. The
 from-peak variant is absent rather than approximated: the cheap route through
 Lehoczky's expected first-passage time overstated by 3× in the low-probability
@@ -587,7 +591,8 @@ A gate is software, and a gate with a blind spot approves every strategy that
 lands in it. `mutation-check` breaks a gate on purpose in three ways (a number
 changes, a branch takes the other side, a comparison moves by one step) and
 runs your tests against each broken copy; it exits 1 if any test run stays
-green:
+green. Run the two commands of this section from a clone, after
+`pip install -e ".[dev]"`; the 0.6.0 package on PyPI does not have them:
 
 ```bash
 python -m trialgate mutation-check src/trialgate/gates.py \
@@ -598,9 +603,9 @@ python -m trialgate mutation-check src/trialgate/gates.py \
 ```
 
 ```
-OK    constant: caught 9 of 9
-OK    branch: caught 7 of 7
-OK    boundary: caught 9 of 9
+OK    constant: caught 11 of 11
+OK    branch: caught 10 of 10
+OK    boundary: caught 11 of 11
 ALL THREE KINDS CAUGHT
 ```
 

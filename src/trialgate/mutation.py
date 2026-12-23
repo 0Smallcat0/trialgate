@@ -29,6 +29,7 @@ package through PYTHONPATH.
 from __future__ import annotations
 
 import ast
+import importlib.util
 import os
 import shutil
 import subprocess
@@ -312,6 +313,9 @@ def run_mutation_check(
         raise ValueError(msg)
     if not 0.0 < min_score <= 1.0:
         msg = f"min_score must be in (0, 1], got {min_score}"
+        raise ValueError(msg)
+    if importlib.util.find_spec("pytest") is None:
+        msg = "mutation-check needs pytest, which is not installed: pip install pytest"
         raise ValueError(msg)
     package_dir = target_path.parent
     run_cwd = Path(cwd) if cwd is not None else Path.cwd()

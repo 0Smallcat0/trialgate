@@ -147,6 +147,16 @@ def test_a_red_baseline_is_refused_not_read_as_everything_caught(tmp_path: Path)
         run_mutation_check(target, tests=["tests"], cwd=tmp_path)
 
 
+def test_a_missing_pytest_is_named_not_blamed_on_the_tests(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = _project(tmp_path, STRONG)
+    monkeypatch.setattr("importlib.util.find_spec", lambda name, package=None: None)
+
+    with pytest.raises(ValueError, match="needs pytest, which is not installed"):
+        run_mutation_check(target, tests=["tests"], cwd=tmp_path)
+
+
 def test_cli_exit_status_follows_the_verdict(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
