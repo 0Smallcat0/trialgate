@@ -282,6 +282,10 @@ def test_verify_reports_an_edited_or_missing_series(
     assert "trial 1" in capsys.readouterr().err
 
 
+def test_a_path_that_cannot_be_read_is_reported_not_raised(tmp_path: Path) -> None:
+    assert not verify_chain(tmp_path).ok
+
+
 def test_bytes_that_are_not_utf8_are_reported_not_raised(tmp_path: Path) -> None:
     registry_path = tmp_path / "registry.jsonl"
     _append(registry_path, "first")

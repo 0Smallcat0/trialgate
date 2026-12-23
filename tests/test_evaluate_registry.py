@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from trialgate import (
+    ValidationInputError,
     append_trial,
     evaluate_registry,
     load_trials,
@@ -276,7 +277,7 @@ def test_a_constant_candidate_is_named(tmp_path: Path) -> None:
         period_returns=[0.001] * 300,
     )
 
-    with pytest.raises(ValueError, match=r"trial 4 returned 0\.001 in every period"):
+    with pytest.raises(ValidationInputError, match=r"trial 4 returned 0\.001 in every period"):
         evaluate_registry(
             registry_path,
             candidate_trial_id=4,

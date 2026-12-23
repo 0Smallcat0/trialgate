@@ -411,6 +411,7 @@ def probability_of_backtest_overfitting(
 
     When several configurations tie for the in-sample best, the one that did
     worst out-of-sample is taken, so the order of the columns cannot move PBO.
+    The result is an upper bound over the ways to break the tie.
 
     Rows beyond the largest multiple of ``block_count`` — the MOST RECENT
     ``T mod S`` observations — are dropped to keep blocks equal; compare
@@ -475,16 +476,19 @@ def probability_of_backtest_overfitting(
         test_blocks = tuple(block for block in range(block_count) if block not in train_set)
         train_scores = _split_sharpes(block_sums, block_squares, shifts, train_blocks, split_size)
         test_scores = _split_sharpes(block_sums, block_squares, shifts, test_blocks, split_size)
-        best_in_sample = max(train_scores)
+        # Equal Sharpes differ in the last bits, because every column is shifted by
+        # its own first value. Compared exactly, a tie would be missed, and which
+        # one would depend on the platform.
+        best_in_sample = _just_below(max(train_scores))
         best_out_of_sample = min(
             test
             for train, test in zip(train_scores, test_scores, strict=True)
-            if train == best_in_sample
+            if train >= best_in_sample
         )
         # Ties rank against the chosen trial: duplicated columns (a parameter
         # that changes nothing) would otherwise lift it past the median and
         # lower PBO; this way PBO equals that of the distinct trials.
-        rank = 1 + sum(1 for score in test_scores if score < best_out_of_sample)
+        rank = 1 + sum(1 for score in test_scores if score < _just_below(best_out_of_sample))
         if rank / (strategies + 1) <= 0.5:
             overfit_count += 1
 
@@ -495,6 +499,12 @@ def probability_of_backtest_overfitting(
         strategies=strategies,
         observations=usable_rows,
     )
+
+
+def _just_below(score: float) -> float:
+    """The lowest per-period Sharpe that still counts as equal to ``score``."""
+
+    return score - 1e-9 * max(1.0, abs(score))
 
 
 def _split_sharpes(

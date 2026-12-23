@@ -133,8 +133,8 @@ class ChainReport:
         if self.total_trials > self.sealed_trials:
             lines.append(
                 f"      trials {self.sealed_trials + 1}-{self.total_trials} are still "
-                "editable and truncation is undetectable; commit this file after "
-                "every run"
+                "editable and truncation is undetectable; commit this file, with its "
+                ".returns and .costs folders, after every run"
             )
         return "\n".join(lines)
 
@@ -201,6 +201,42 @@ def load_trials(path: str | Path) -> tuple[TrialRecord, ...]:
     return records
 
 
+def checked_series(
+    period_returns: Sequence[float] | None, period_costs: Sequence[float] | None
+) -> tuple[list[float] | None, list[float] | None]:
+    """The two series as ``append_trial`` stores them; raises if it would refuse them.
+
+    An import of many trials calls this for all of them before it writes the
+    first, so that one unusable series cannot leave a partial trial count.
+    A return below -100% is accepted: a leveraged day can lose more than the
+    account, and log or additive returns go there too.
+    """
+
+    returns = None if period_returns is None else [float(value) for value in period_returns]
+    costs = None if period_costs is None else [float(value) for value in period_costs]
+    if returns is not None:
+        if len(returns) < 2:
+            msg = "period_returns must contain at least 2 observations"
+            raise TrialRegistryError(msg)
+        # The log is append-only: a series the gates cannot read would stop
+        # every later evaluation of this registry, not only this trial's.
+        for period, value in enumerate(returns):
+            if not math.isfinite(value):
+                msg = f"period_returns must be finite, got {value} at index {period}"
+                raise TrialRegistryError(msg)
+    if costs is not None:
+        if returns is None or len(costs) != len(returns):
+            msg = (
+                "period_costs must line up with period_returns, one cost per period; "
+                f"got {len(costs)} costs for {'no' if returns is None else len(returns)} returns"
+            )
+            raise TrialRegistryError(msg)
+        if any(not math.isfinite(cost) or cost < 0.0 for cost in costs):
+            msg = "period_costs must be finite and not negative: a cost is what was paid"
+            raise TrialRegistryError(msg)
+    return returns, costs
+
+
 def append_trial(
     path: str | Path,
     *,
@@ -256,30 +292,7 @@ def append_trial(
         msg = "universe must not be empty"
         raise TrialRegistryError(msg)
 
-    if period_returns is not None and len(period_returns) < 2:
-        msg = "period_returns must contain at least 2 observations"
-        raise TrialRegistryError(msg)
-    if period_returns is not None:
-        # The log is append-only: a series the gates cannot read would stop
-        # every later evaluation of this registry, not only this trial's.
-        for period, value in enumerate(period_returns):
-            if not math.isfinite(value) or value < -1.0:
-                msg = (
-                    "period_returns must be finite and not below -100%, "
-                    f"got {float(value):g} at index {period}"
-                )
-                raise TrialRegistryError(msg)
-    if period_costs is not None:
-        if period_returns is None or len(period_costs) != len(period_returns):
-            msg = (
-                "period_costs must line up with period_returns, one cost per period; "
-                f"got {len(period_costs)} costs for "
-                f"{'no' if period_returns is None else len(period_returns)} returns"
-            )
-            raise TrialRegistryError(msg)
-        if any(not math.isfinite(cost) or cost < 0.0 for cost in period_costs):
-            msg = "period_costs must be finite and not negative: a cost is what was paid"
-            raise TrialRegistryError(msg)
+    period_returns, period_costs = checked_series(period_returns, period_costs)
     if holdout is not None:
         require_data_allowed(holdout, data_end=data_end)
 
@@ -287,10 +300,8 @@ def append_trial(
     registry_path.parent.mkdir(parents=True, exist_ok=True)
     existing, head = _scan(registry_path)
     trial_id = len(existing) + 1
-    returns_text = (
-        None if period_returns is None else json.dumps([float(v) for v in period_returns])
-    )
-    costs_text = None if period_costs is None else json.dumps([float(v) for v in period_costs])
+    returns_text = None if period_returns is None else json.dumps(period_returns)
+    costs_text = None if period_costs is None else json.dumps(period_costs)
     record = TrialRecord(
         trial_id=trial_id,
         recorded_at=recorded_at,
@@ -381,6 +392,20 @@ def performance_matrix(
             raise TrialRegistryError(msg)
 
     columns = [_load_returns(registry_path, trial) for trial in trials]
+    # Registries written before 0.7 can hold a trial that append_trial() now refuses.
+    unusable = [
+        trial.trial_id
+        for trial, column in zip(trials, columns, strict=True)
+        if not all(map(math.isfinite, column))
+    ]
+    if unusable:
+        msg = (
+            f"the stored returns of trial ids {unusable[:5]}"
+            f"{'...' if len(unusable) > 5 else ''} hold NaN or infinity, which no gate can "
+            "judge. The log is append-only: start a new registry and register every trial "
+            "again, these with their returns repaired."
+        )
+        raise TrialRegistryError(msg)
     return [[column[period] for column in columns] for period in range(len(columns[0]))]
 
 
