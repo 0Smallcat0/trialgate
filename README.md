@@ -603,8 +603,8 @@ changes, a branch takes the other side, a comparison moves by one step) and
 runs your tests against each broken copy; it exits 1 if any test run stays
 green.
 
-The 0.6.0 package on PyPI does not have the two commands of this section. Run
-them from a clone:
+The two commands of this section read files of this repository, so run them
+from a clone:
 
 ```bash
 git clone https://github.com/0Smallcat0/trialgate

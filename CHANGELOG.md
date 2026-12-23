@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.7.0 (not yet on PyPI)
+## 0.7.0 - 2026-12-23
+
+Behaviour changes, read these before upgrading:
+
+- `verify` needs the `.returns` and `.costs` folders beside the registry, and
+  fails when a file in them is edited or missing.
+- `append_trial()`, and so the Optuna callback, raises on NaN returns.
+- PBO: among trials tied for best in sample, the one that did worst out of
+  sample is taken.
+- The from-peak figure in the README is 28%, not 23% (measured by simulation).
 
 ### Added
 
