@@ -337,7 +337,9 @@ def test_copies_of_a_trial_never_improve_the_verdict(tmp_path: Path) -> None:
         )
 
     alone = {check.gate: check.observed for check in judge("alone", trials).checks}
-    copied = {check.gate: check.observed for check in judge("copied", trials + [middling] * 10).checks}
+    copied = {
+        check.gate: check.observed for check in judge("copied", trials + [middling] * 10).checks
+    }
     pbo, dsr = "PBO (gate 3)", "DSR (gate 4)"
     assert copied[pbo] == alone[pbo]
     assert copied[dsr] < alone[dsr]
