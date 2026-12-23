@@ -88,7 +88,9 @@ def require_data_allowed(path: str | Path, *, data_end: datetime) -> None:
     _require_utc("data_end", data_end)
     state = load_holdout(path)
     if state is None:
-        return
+        # Whoever passes a path wants it enforced; a typo must not switch it off.
+        msg = f"no holdout lock at {path}; initialize_holdout() writes one"
+        raise HoldoutViolationError(msg)
     if data_end >= state.holdout_start:
         spent_note = (
             "the holdout has already been SPENT; re-testing against it is void"

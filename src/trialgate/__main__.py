@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import errno
+import io
 import json
 import os
 import sys
@@ -155,6 +156,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
 
     args = parser.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):
+        # A path the console cannot encode must not turn an intact registry into exit 1.
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(errors="backslashreplace")
     try:
         status = _run(args)
         sys.stdout.flush()
@@ -225,11 +230,12 @@ def _import_freqtrade(args: argparse.Namespace) -> int:
         and "loss" in trial.metrics
     ]
     if imported:
+        registry = f'"{args.registry}"' if " " in args.registry else args.registry
         best = min(imported, key=lambda trial: float(trial.metrics["loss"]))
         print(
             f"freqtrade's own pick (lowest loss) is trial {best.trial_id}, "
             f"{best.metrics[CAPTURE_SOURCE].removeprefix('freqtrade:')}. Judge it with:\n"
-            f"  trialgate evaluate {args.registry} --trial {best.trial_id} "
+            f"  trialgate evaluate {registry} --trial {best.trial_id} "
             f"--periods-per-year 365 --effective-trials {len(imported)}"
             + (f" --strategy {best.strategy_id}" if " " not in best.strategy_id else "")
         )
@@ -307,7 +313,7 @@ def _live_lock(args: argparse.Namespace) -> int:
 def _live_check(args: argparse.Namespace) -> int:
     from trialgate.live import check_live
 
-    text = Path(args.returns).read_text(encoding="utf-8").strip()
+    text = Path(args.returns).read_text(encoding="utf-8-sig").strip()
     returns: list[float] = []
     if text.startswith("["):
         returns = [float(value) for value in json.loads(text)]
@@ -316,11 +322,16 @@ def _live_check(args: argparse.Namespace) -> int:
         # without a header row, reads the same way.
         rows = [line for line in text.splitlines() if line.strip() and line.lstrip()[0] != "#"]
         for index, line in enumerate(rows):
+            cell = line.split(",")[-1].strip()
             try:
-                returns.append(float(line.split(",")[-1]))
-            except ValueError:
-                if index != 0:
-                    raise
+                returns.append(float(cell))
+            except ValueError as exc:
+                # Only a name above at least one return is a header. "-50%" or a
+                # JSON object there is a return that would silently go missing.
+                name = cell.strip("\"'")[:1]
+                if index != 0 or len(rows) == 1 or not (name.isalpha() or name == "_"):
+                    msg = f"{args.returns}: {cell[:40]!r} is not a return (write -5% as -0.05)"
+                    raise ValueError(msg) from exc
     verdict = check_live(args.bands, returns, registry=args.registry)
     print(verdict.summary(), file=sys.stderr if verdict.status == "STOP" else sys.stdout)
     return 1 if verdict.status == "STOP" else 0

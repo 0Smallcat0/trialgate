@@ -463,3 +463,29 @@ def test_the_callback_works_inside_a_real_optuna_study(tmp_path: Path) -> None:
     assert len(trials) == 12
     assert all(trial.returns_count == 40 for trial in trials)
     assert len(performance_matrix(registry)[0]) == 12
+
+
+def test_another_study_under_a_registered_name_is_refused(tmp_path: Path) -> None:
+    registry = tmp_path / "registry.jsonl"
+    first = _Trial(0, {"x": 0.1}, _State.COMPLETE, [1.0], {"period_returns": [0.1, 0.2]})
+    again = _Trial(0, {"x": 0.7}, _State.COMPLETE, [1.0], {"period_returns": [0.3, 0.2]})
+    _recorder(registry).record("daily", first)
+
+    assert _recorder(registry).record("daily", first) is None
+    with pytest.raises(TrialRegistryError, match="give it another name"):
+        _recorder(registry).record("daily", again)
+    with pytest.raises(TrialRegistryError, match="give it another name"):
+        _recorder(registry).check("daily", again)
+    assert len(load_trials(registry)) == 1
+
+
+def test_an_epoch_that_loses_everything_and_stops_is_still_a_trial(tmp_path: Path) -> None:
+    results = _write_fthypt(
+        tmp_path / "run.fthypt", [_epoch(1, []), _epoch(2, [("2024-01-03", -1000.0)])]
+    )
+    registry = tmp_path / "registry.jsonl"
+
+    assert len(import_freqtrade_results(results, registry).appended) == 2
+    ruined = [row[1] for row in performance_matrix(registry)]
+    assert ruined[2] == pytest.approx(-1.0)
+    assert not any(ruined[3:])

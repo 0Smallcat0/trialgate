@@ -47,9 +47,10 @@ def test_spending_an_uninitialized_holdout_fails(tmp_path: Path) -> None:
         spend_holdout(tmp_path / "holdout.json", spent_at=_NOW)
 
 
-def test_missing_lock_allows_all_data(tmp_path: Path) -> None:
-    assert load_holdout(tmp_path / "holdout.json") is None
-    require_data_allowed(tmp_path / "holdout.json", data_end=_NOW)
+def test_a_lock_that_is_not_there_is_refused_not_skipped(tmp_path: Path) -> None:
+    assert load_holdout(tmp_path / "typo.json") is None
+    with pytest.raises(HoldoutViolationError, match="no holdout lock at"):
+        require_data_allowed(tmp_path / "typo.json", data_end=_NOW)
 
 
 def test_holdout_rejects_naive_timestamps(tmp_path: Path) -> None:

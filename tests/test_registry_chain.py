@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -298,3 +300,57 @@ def test_bytes_that_are_not_utf8_are_reported_not_raised(tmp_path: Path) -> None
     assert report.problem is not None and "not valid UTF-8" in report.problem
     with pytest.raises(TrialRegistryError, match="not valid UTF-8"):
         load_trials(registry_path)
+
+
+def test_an_append_after_a_stripped_last_newline_keeps_both_trials(tmp_path: Path) -> None:
+    path = tmp_path / "registry.jsonl"
+    _append(path, "first")
+    _append(path, "second")
+    path.write_bytes(path.read_bytes().rstrip(b"\r\n"))
+
+    assert _append(path, "third").trial_id == 3
+    assert [trial.operator_note for trial in load_trials(path)] == ["first", "second", "third"]
+    assert verify_chain(path).ok
+
+
+def test_two_processes_appending_keep_one_chain(tmp_path: Path) -> None:
+    path = tmp_path / "registry.jsonl"
+    script = (
+        "import sys\n"
+        "from datetime import UTC, datetime\n"
+        "from trialgate import append_trial\n"
+        "print('ready', flush=True)\n"
+        "sys.stdin.readline()\n"
+        "now = datetime(2026, 1, 1, tzinfo=UTC)\n"
+        "for i in range(10):\n"
+        "    append_trial(sys.argv[1], recorded_at=now, code_version='t', strategy_id='s',\n"
+        "        parameters={'i': str(i), 'by': sys.argv[2]}, universe=('X',), data_start=now,\n"
+        "        data_end=now, cost_assumptions={}, metrics={}, operator_note='',\n"
+        "        period_returns=[i, 0.1])\n"
+    )
+    writers = [
+        subprocess.Popen(
+            [sys.executable, "-c", script, str(path), name],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        for name in ("a", "b")
+    ]
+    for writer in writers:
+        assert writer.stdout is not None
+        assert writer.stdout.readline() == "ready\n"
+    for writer in writers:
+        assert writer.stdin is not None
+        writer.stdin.write("go\n")
+        writer.stdin.flush()
+    for writer in writers:
+        writer.communicate(timeout=60)
+
+    assert [writer.returncode for writer in writers] == [0, 0]
+    assert verify_chain(path).ok
+    trials = load_trials(path)
+    assert [trial.trial_id for trial in trials] == list(range(1, 21))
+    assert {(t.parameters["by"], t.parameters["i"]) for t in trials} == {
+        (by, str(i)) for by in "ab" for i in range(10)
+    }

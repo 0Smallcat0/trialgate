@@ -232,9 +232,12 @@ def evaluate_registry(
             "a constant series has no Sharpe ratio to judge"
         )
         raise ValidationInputError(msg)
+    # Copies of a middling trial would shrink the spread the DSR deflates by, so
+    # each distinct series gives one Sharpe. N still counts every trial.
+    distinct = list(dict.fromkeys(zip(*matrix, strict=True)))
     trial_sharpes = [
-        sharpe_ratio([row[column] for row in matrix], periods_per_year=periods_per_year)
-        for column in range(len(matrix[0]))
+        sharpe_ratio(list(column), periods_per_year=periods_per_year)
+        for column in (distinct if len(distinct) > 1 else zip(*matrix, strict=True))
     ]
 
     pbo = probability_of_backtest_overfitting(matrix, block_count=block_count)

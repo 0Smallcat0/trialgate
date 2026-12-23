@@ -42,17 +42,17 @@ OK    450 trials, sealed against edits: 1-449
 
 FAIL  data floor (gate 2): 39 (needs >= 1000)  -- only 39 of 2000 periods had a
       return; a period that returned exactly zero is not evidence. 961 more needed
-PASS  PBO (gate 3): 0.0418803 (needs <= 0.05)
-FAIL  DSR (gate 4): 0.603118 (needs >= 0.95)  -- WARNING returns are serially
+PASS  PBO (gate 3): 0.0386169 (needs <= 0.05)
+FAIL  DSR (gate 4): 0.500159 (needs >= 0.95)  -- WARNING returns are serially
       correlated (lag-1 autocorrelation +0.35, Ljung-Box Q(10) p=4.5e-160), which
-      this DSR assumes away: adjusted for it, DSR is 0.57409 on 1022 effective of
+      this DSR assumes away: adjusted for it, DSR is 0.500114 on 1022 effective of
       2000 observations (would FAIL); annualized Sharpe 1.20 by sqrt(252) is 0.67
       by Lo's eta(q). Pass autocorrelation="adjust" to judge the adjusted value
 PASS  stop-line survivability (gate 7): 1.10249e-15 (needs <= 0.1)  -- ran at 2.4%
       annualized volatility against a -15% stop
 PASS  declared costs (gate 8): 450 (needs >= 450)
-FAIL  cost stress (gate 9): 0.508305 (needs >= 0.95)  -- at 2x the costs its
-      returns were charged (DSR 0.603118 at 1x); its mean return reaches zero at
+FAIL  cost stress (gate 9): 0.407475 (needs >= 0.95)  -- at 2x the costs its
+      returns were charged (DSR 0.500159 at 1x); its mean return reaches zero at
       19.80x those costs
 NOT QUALIFIED
 ```
@@ -228,19 +228,20 @@ freqtrade's own pick (lowest loss) is trial 4, strategy_SampleStrategy_2026-10-2
 
 FAIL  data floor (gate 2): 14 (needs >= 1000)  -- only 14 of 183 periods had a
       return; a period that returned exactly zero is not evidence. 986 more needed
-FAIL  PBO (gate 3): 1 (needs <= 0.05)
-FAIL  DSR (gate 4): 0.357357 (needs >= 0.95)
+FAIL  PBO (gate 3): 0.795493 (needs <= 0.05)
+FAIL  DSR (gate 4): 0.296126 (needs >= 0.95)
 PASS  declared costs (gate 8): 8 (needs >= 8)
-FAIL  cost stress (gate 9): 0.254494 (needs >= 0.95)  -- at 2x the costs its
-      returns were charged (DSR 0.357357 at 1x); its mean return reaches zero at
+FAIL  cost stress (gate 9): 0.198055 (needs >= 0.95)  -- at 2x the costs its
+      returns were charged (DSR 0.296126 at 1x); its mean return reaches zero at
       2.06x those costs
 NOT QUALIFIED
 ```
 
-Thirteen wins out of fourteen are fourteen data points. A PBO of 1 says that
-in every way of splitting the half-year in two, the epoch that looks best in
-one half is at or below the median in the other. And the 1.3% it kept is about
-what it paid in fees: charge them a second time and the profit is gone.
+Thirteen wins out of fourteen are fourteen data points. A PBO of 0.80
+says that in four of five ways of splitting the half-year in two, the epoch that
+looks best in one half is at or below the median in the other. And the 1.3% it
+kept is about what it paid in fees: charge them a second time and the profit is
+gone.
 `evaluate` exits 1 when the trial is not qualified, so it can sit in front of a
 deploy script.
 
@@ -545,7 +546,8 @@ FAIL  state/registry.jsonl
 ```
 
 **What this proves:** no trial before the last anchored record was edited,
-reordered, or removed since it was written.
+reordered, or removed without recomputing every later hash. Compare `head`
+with a committed copy to rule that out as well.
 
 **What it does not prove**, beyond the limits listed above: a local file
 has no external anchor, so dropping the last k records leaves a shorter but

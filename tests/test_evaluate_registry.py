@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from trialgate import (
+    GateReport,
     ValidationInputError,
     append_trial,
     evaluate_registry,
@@ -302,3 +303,43 @@ def test_an_impossible_periods_per_year_is_named(tmp_path: Path, periods_per_yea
         )
     with pytest.raises(ValueError, match="periods_per_year must be at least 1"):
         sharpe_ratio([0.01, -0.01, 0.02], periods_per_year=periods_per_year)
+
+
+def test_copies_of_a_trial_never_improve_the_verdict(tmp_path: Path) -> None:
+    rng = random.Random(1)
+    trials = [[rng.gauss(0.0009, 0.01) for _ in range(400)] for _ in range(10)]
+    middling = sorted(trials, key=sum)[5]
+
+    def judge(name: str, columns: list[list[float]]) -> GateReport:
+        path = tmp_path / name
+        for index, returns in enumerate(columns):
+            append_trial(
+                path,
+                recorded_at=_NOW,
+                code_version="test",
+                strategy_id="copies",
+                parameters={"i": str(index)},
+                universe=("SYNTH",),
+                data_start=_START,
+                data_end=_END,
+                cost_assumptions={"round_trip_bps": "5"},
+                metrics={},
+                operator_note="",
+                period_returns=returns,
+            )
+        best = max(range(10), key=lambda index: sum(columns[index])) + 1
+        return evaluate_registry(
+            path,
+            candidate_trial_id=best,
+            periods_per_year=252,
+            effective_trials=len(columns),
+            cost_multiplier=None,
+        )
+
+    alone = {check.gate: check.observed for check in judge("alone", trials).checks}
+    copied = {
+        check.gate: check.observed for check in judge("copied", trials + [middling] * 10).checks
+    }
+    pbo, dsr = "PBO (gate 3)", "DSR (gate 4)"
+    assert copied[pbo] == alone[pbo]
+    assert copied[dsr] < alone[dsr]

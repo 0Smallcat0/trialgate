@@ -90,6 +90,10 @@ Total return after fees, not per year. "Tuned" is the best of 100 settings on 20
 [results.csv](results.csv) has every number, including the error of each
 file that did not run.
 
+The PBO and deflated Sharpe columns were computed before trialgate 0.7.1, which counts
+settings with equal returns once. Judged again from the same registries, 19 of the 55
+judged files get other values there, and none passes or fails a gate it did not before.
+
 | Strategy | As published, 2021-2024 | As published, 2025-2026 | Tuned, 2021-2024 | Tuned, 2025-2026 | PBO | Deflated Sharpe | Verdict |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | ADXMomentum | -37% | -55% | +206% | -35% | 0.05 | 0.15 | luck not ruled out |
