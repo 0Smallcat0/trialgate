@@ -411,7 +411,9 @@ def probability_of_backtest_overfitting(
 
     When several configurations tie for the in-sample best, the one that did
     worst out-of-sample is taken, so the order of the columns cannot move PBO.
-    The result is an upper bound over the ways to break the tie.
+    The result is an upper bound over the ways to break the tie. Columns that
+    are equal in every period count once, so copies of a trial cannot move PBO;
+    ``result.strategies`` still counts them all.
 
     Rows beyond the largest multiple of ``block_count`` — the MOST RECENT
     ``T mod S`` observations — are dropped to keep blocks equal; compare
@@ -446,6 +448,18 @@ def probability_of_backtest_overfitting(
             "ratio; supply at least 4 rows for block_count=2"
         )
         raise ValidationInputError(msg)
+
+    # Trials that returned the same series are one configuration counted twice
+    # (every zero-trade epoch of a hyperopt, say). Left in, copies of a weak
+    # trial lift the chosen one past the median and lower PBO.
+    registered = strategies
+    performance_matrix = [
+        list(row)
+        for row in zip(
+            *dict.fromkeys(zip(*performance_matrix[:usable_rows], strict=True)), strict=True
+        )
+    ]
+    strategies = len(performance_matrix[0])
 
     # Every split needs each column's Sharpe over its half of the blocks.
     # Recomputing those from raw rows repeats the same additions across all
@@ -485,9 +499,7 @@ def probability_of_backtest_overfitting(
             for train, test in zip(train_scores, test_scores, strict=True)
             if train >= best_in_sample
         )
-        # Ties rank against the chosen trial: duplicated columns (a parameter
-        # that changes nothing) would otherwise lift it past the median and
-        # lower PBO; this way PBO equals that of the distinct trials.
+        # Ties rank against the chosen trial.
         rank = 1 + sum(1 for score in test_scores if score < _just_below(best_out_of_sample))
         if rank / (strategies + 1) <= 0.5:
             overfit_count += 1
@@ -496,7 +508,7 @@ def probability_of_backtest_overfitting(
         pbo=overfit_count / len(combos),
         combinations_evaluated=len(combos),
         block_count=block_count,
-        strategies=strategies,
+        strategies=registered,
         observations=usable_rows,
     )
 

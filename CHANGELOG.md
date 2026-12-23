@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.7.1 - 2026-12-23
+
+Upgrade from any earlier version. Copies of a weak trial could turn NOT QUALIFIED
+into QUALIFIED: with ten zero-trade epochs added to ten real trials, PBO fell from
+0.44 to 0.01. Judge a registry again if it holds trials with equal returns, which a
+hyperopt with zero-trade epochs does. The registry file itself needs no change.
+
+Behaviour changes, read these before upgrading:
+
+- PBO and DSR can come out different for a registry that holds copies.
+- A `holdout` path (`--holdout`) with no lock file raises. It used to switch gate 5
+  off without a word, so a mistyped path passed every run.
+- An Optuna trial whose study name and number are registered with other parameters
+  raises. It used to be skipped: a script run on three days under one study name
+  registered the first day only, and N was a third of the trials that were run.
+- `live-check` refuses a first line it cannot read, such as `-50%`, a JSON object or
+  returns on one line. It used to drop the line and exit 0. A header is still skipped.
+
+### Fixed
+
+- PBO counts trials with the same return series once, and `evaluate_registry()`
+  takes the DSR's spread of Sharpe ratios over the distinct series. N still counts
+  every trial. The README's figures for the demo and the freqtrade example change;
+  no verdict in it does.
+- Several processes can append to one registry. Two at once used to write the same
+  trial number and break the chain for good.
+- Appending to a registry whose last line lost its newline no longer joins two
+  records into one unreadable line.
+- `import-freqtrade` registers an epoch that lost the whole account and stopped
+  trading. It used to refuse every epoch in the file.
+- `live-check` reads a file that starts with a byte order mark.
+- A path the console cannot print no longer makes `verify` exit 1.
+- The command `import-freqtrade` prints is quoted when the path has a space.
+- README and `trialgate.registry`: someone who recomputes every later hash can
+  remove an earlier trial; only comparing `head` with a committed copy shows that.
+
 ## 0.7.0 - 2026-12-23
 
 Behaviour changes, read these before upgrading:

@@ -161,3 +161,19 @@ def test_ties_are_found_although_rounding_hides_them(seed: int) -> None:
     assert probability_of_backtest_overfitting(matrix, block_count=6).pbo == pytest.approx(
         _exact_pbo(matrix, block_count=6)
     )
+
+
+def test_copies_of_a_trial_do_not_move_pbo() -> None:
+    rng = random.Random(1)
+    trials = [[rng.gauss(0.0009, 0.01) for _ in range(320)] for _ in range(10)]
+    flat = [0.0] * 320
+
+    def pbo(columns: list[list[float]]) -> float:
+        matrix = [list(row) for row in zip(*columns, strict=True)]
+        result = probability_of_backtest_overfitting(matrix, block_count=8)
+        assert result.strategies == len(columns)
+        return result.pbo
+
+    for weak in (flat, min(trials, key=sum)):
+        assert pbo([*trials, *[weak] * 11]) == pbo([*trials, weak])
+    assert pbo([flat, flat]) == 1.0

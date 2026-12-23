@@ -108,7 +108,7 @@ def import_freqtrade_results(
 
     files = _fthypt_files(Path(results))
     registry_path = Path(registry)
-    seen = _registered_sources(registry_path)
+    seen = set(_registered_sources(registry_path))
     pending: list[dict[str, Any]] = []
     skipped = 0
     for file in files:
@@ -196,8 +196,12 @@ class OptunaRecorder:
     A pruned trial has no full return series, so a study that prunes still
     counts its pruned trials in N but cannot build gate 3's matrix; attach
     the series before pruning, or do not prune backtests. Appends are
-    serialized, so ``n_jobs > 1`` is safe; several processes writing one
-    registry are not.
+    serialized, so ``n_jobs > 1`` and several processes writing one registry
+    are both safe.
+
+    A trial is known by its study's name and its number. Running the script
+    again under a name that is already registered raises at the first trial
+    whose parameters differ, so give every new study its own name.
     """
 
     def __init__(
@@ -228,7 +232,7 @@ class OptunaRecorder:
             # Fail before the first trial runs, not after the hundredth.
             require_data_allowed(holdout, data_end=data_end)
         self._lock = threading.Lock()
-        self._seen: set[str] | None = None
+        self._seen: dict[str, dict[str, str]] | None = None
 
     def __call__(self, study: StudyLike, trial: Any) -> None:
         self.record(study.study_name, trial)
@@ -241,14 +245,27 @@ class OptunaRecorder:
             return None
         source = f"optuna:{study_name}#{trial.number}"
         with self._lock:
-            seen = self._registered()
-            if source in seen:
+            if self._is_registered(source, trial):
                 return None
             record = self._append(study_name, trial, state, source)
-            seen.add(source)
+            self._registered()[source] = record.parameters
             return record
 
-    def _registered(self) -> set[str]:
+    def _is_registered(self, source: str, trial: Any) -> bool:
+        registered = self._registered().get(source)
+        if registered is None:
+            return False
+        if registered != _params_text(trial):
+            # A second study of the same name numbers its trials from 0 again.
+            # Skipping them would leave a whole run out of N.
+            msg = (
+                f"{source} is already registered with other parameters; "
+                "this is another study, give it another name"
+            )
+            raise TrialRegistryError(msg)
+        return True
+
+    def _registered(self) -> dict[str, dict[str, str]]:
         if self._seen is None:
             self._seen = _registered_sources(self.registry)
         return self._seen
@@ -259,7 +276,7 @@ class OptunaRecorder:
         if _state_name(trial) not in {"COMPLETE", "PRUNED"}:
             return
         with self._lock:
-            if f"optuna:{study_name}#{trial.number}" in self._registered():
+            if self._is_registered(f"optuna:{study_name}#{trial.number}", trial):
                 return
         returns = self.returns(trial)
         try:
@@ -287,7 +304,7 @@ class OptunaRecorder:
             ),
             code_version=self.code_version,
             strategy_id=self.strategy_id,
-            parameters={str(k): _param_text(v) for k, v in sorted(trial.params.items())},
+            parameters=_params_text(trial),
             universe=self.universe,
             data_start=self.data_start,
             data_end=self.data_end,
@@ -554,6 +571,11 @@ def _daily_returns(
     costs: list[float] = []
     equity = balance
     for index, value in enumerate(profit):
+        if equity <= 0.0 and not any(profit[index:]):
+            # Lost everything and never traded again: still a trial that was run.
+            returns.append(0.0)
+            costs.append(0.0)
+            continue
         if equity <= 0.0:
             msg = f"{where}: the account is at or below zero by {first + timedelta(days=index)}"
             raise TrialRegistryError(msg)
@@ -576,12 +598,18 @@ def _freqtrade_time(raw: object) -> datetime:
 # --- shared ------------------------------------------------------------------
 
 
-def _registered_sources(registry: Path) -> set[str]:
+def _registered_sources(registry: Path) -> dict[str, dict[str, str]]:
+    """Where each captured trial came from, with the parameters it was run with."""
+
     return {
-        trial.metrics[CAPTURE_SOURCE]
+        trial.metrics[CAPTURE_SOURCE]: trial.parameters
         for trial in load_trials(registry)
         if CAPTURE_SOURCE in trial.metrics
     }
+
+
+def _params_text(trial: Any) -> dict[str, str]:
+    return {str(k): _param_text(v) for k, v in sorted(trial.params.items())}
 
 
 def _user_attr_returns(trial: Any) -> Sequence[float] | None:

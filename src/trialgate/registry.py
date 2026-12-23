@@ -8,7 +8,8 @@ count is worthless by construction (Bailey & Lopez de Prado 2014).
 Each appended record carries ``prev_hash``: the SHA-256 chain value over
 every preceding line of the file as written on disk. Deleting, editing, or
 reordering an earlier trial breaks verification at the first record written
-afterwards, which is what makes N auditable rather than merely asserted.
+afterwards, unless every later hash is recomputed too; comparing ``head`` with
+a committed copy finds that as well.
 
 The chain does not prove that trials were registered at all, and it cannot
 detect truncation of the tail — a local file has no external anchor, so
@@ -22,17 +23,27 @@ required; rewriting old records to add hashes would itself be tampering.
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import math
-from collections.abc import Mapping, Sequence
+import sys
+import time
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
 from trialgate.holdout import require_data_allowed
 
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
+
 _GENESIS = "0" * 64
+_LOCK_OFFSET = 2**40
 
 
 class TrialRegistryError(ValueError):
@@ -298,40 +309,44 @@ def append_trial(
 
     registry_path = Path(path)
     registry_path.parent.mkdir(parents=True, exist_ok=True)
-    existing, head = _scan(registry_path)
-    trial_id = len(existing) + 1
-    returns_text = None if period_returns is None else json.dumps(period_returns)
-    costs_text = None if period_costs is None else json.dumps(period_costs)
-    record = TrialRecord(
-        trial_id=trial_id,
-        recorded_at=recorded_at,
-        config_hash=config_hash if config_hash is not None else config_hash_for(parameters),
-        code_version=code_version,
-        strategy_id=strategy_id,
-        parameters=parameters,
-        universe=universe,
-        data_start=data_start,
-        data_end=data_end,
-        cost_assumptions=cost_assumptions,
-        metrics=metrics,
-        operator_note=operator_note,
-        prev_hash=head,
-        returns_sha256=None if returns_text is None else _sha256(returns_text),
-        returns_count=None if period_returns is None else len(period_returns),
-        costs_sha256=None if costs_text is None else _sha256(costs_text),
-    )
-    if returns_text is not None:
-        returns_path = _returns_path(registry_path, trial_id)
-        returns_path.parent.mkdir(parents=True, exist_ok=True)
-        returns_path.write_text(returns_text, encoding="utf-8")
-    if costs_text is not None:
-        costs_path = _costs_path(registry_path, trial_id)
-        costs_path.parent.mkdir(parents=True, exist_ok=True)
-        costs_path.write_text(costs_text, encoding="utf-8")
-    line = json.dumps(record.to_json_dict(), sort_keys=True)
-    with registry_path.open("a", encoding="utf-8") as handle:
-        handle.write(line + "\n")
-    return replace(record, entry_hash=_chain_step(head, line))
+    with _exclusive(registry_path):
+        existing, head = _scan(registry_path)
+        trial_id = len(existing) + 1
+        returns_text = None if period_returns is None else json.dumps(period_returns)
+        costs_text = None if period_costs is None else json.dumps(period_costs)
+        record = TrialRecord(
+            trial_id=trial_id,
+            recorded_at=recorded_at,
+            config_hash=config_hash if config_hash is not None else config_hash_for(parameters),
+            code_version=code_version,
+            strategy_id=strategy_id,
+            parameters=parameters,
+            universe=universe,
+            data_start=data_start,
+            data_end=data_end,
+            cost_assumptions=cost_assumptions,
+            metrics=metrics,
+            operator_note=operator_note,
+            prev_hash=head,
+            returns_sha256=None if returns_text is None else _sha256(returns_text),
+            returns_count=None if period_returns is None else len(period_returns),
+            costs_sha256=None if costs_text is None else _sha256(costs_text),
+        )
+        if returns_text is not None:
+            returns_path = _returns_path(registry_path, trial_id)
+            returns_path.parent.mkdir(parents=True, exist_ok=True)
+            returns_path.write_text(returns_text, encoding="utf-8")
+        if costs_text is not None:
+            costs_path = _costs_path(registry_path, trial_id)
+            costs_path.parent.mkdir(parents=True, exist_ok=True)
+            costs_path.write_text(costs_text, encoding="utf-8")
+        line = json.dumps(record.to_json_dict(), sort_keys=True)
+        # A last line without its newline (an editor stripped it) would otherwise
+        # share a line with this record, and neither could be read again.
+        unfinished = registry_path.read_bytes()[-1:] not in (b"", b"\n")
+        with registry_path.open("a", encoding="utf-8") as handle:
+            handle.write(("\n" if unfinished else "") + line + "\n")
+        return replace(record, entry_hash=_chain_step(head, line))
 
 
 def performance_matrix(
@@ -466,6 +481,40 @@ def _load_costs(registry_path: Path, trial: TrialRecord) -> list[float]:
 
 def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+@contextmanager
+def _exclusive(registry_path: Path) -> Iterator[None]:
+    """Hold the registry for one read-then-append, against other processes too.
+
+    Two appends that both read N trials would both write trial N + 1 and break
+    the chain for good. The system drops the lock when the file is closed, so a
+    crashed process leaves none behind.
+    """
+
+    with registry_path.open("ab") as handle:
+        if sys.platform == "win32":
+            # Windows refuses reads of a locked byte, so lock one far past the end.
+            handle.seek(_LOCK_OFFSET)
+            while True:
+                try:
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except PermissionError:
+                    time.sleep(0.01)
+            try:
+                yield
+            finally:
+                handle.seek(_LOCK_OFFSET)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX)
+            except OSError as exc:
+                # Some network mounts have no locks; one process needs none.
+                if exc.errno not in (errno.ENOLCK, errno.ENOTSUP, errno.ENOSYS):
+                    raise
+            yield
 
 
 def _scan(path: str | Path) -> tuple[tuple[TrialRecord, ...], str]:
