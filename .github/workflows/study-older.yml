@@ -1,0 +1,49 @@
+name: Study, older data
+
+# study/older.py on the strategies that made money in both periods. Like the
+# main study: no token, no secret, and the strategies run without a network.
+on:
+  push:
+    branches: ["study/**"]
+    paths: ["study/older.py"]
+
+permissions: {}
+
+env:
+  STRATEGIES_COMMIT: 0e5ccccd543c2b1311b6efe829f419237cb5a26f
+
+jobs:
+  older:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [berlinguyinca/CombinedBinHAndCluc, berlinguyinca/BinHV45, UniversalMACD]
+    steps:
+      - name: Get the code
+        run: |
+          git clone -q https://github.com/0Smallcat0/trialgate repo
+          git -C repo checkout -q "$GITHUB_SHA"
+          git clone -q https://github.com/freqtrade/freqtrade-strategies fs
+          git -C fs checkout -q "$STRATEGIES_COMMIT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install -q -r repo/study/requirements.txt ./repo
+      - name: Download candles
+        run: python repo/study/older.py data data
+      - name: Run it without a network
+        run: |
+          run="$(which python) repo/study/older.py run fs/user_data/strategies/${{ matrix.file }}.py data out"
+          sudo systemd-run --scope -p MemoryMax=14G -p MemorySwapMax=0 \
+            unshare --net sh -c "ip link set lo up && sudo -u $USER HOME=$HOME $run"
+      - name: Name the artifact
+        id: name
+        run: echo "name=$(basename "${{ matrix.file }}")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: older-${{ steps.name.outputs.name }}
+          path: out
+          retention-days: 90
