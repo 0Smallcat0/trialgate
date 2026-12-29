@@ -171,6 +171,32 @@ judged files get other values there, and none passes or fails a gate it did not 
 | PlantedEdge90 (control) | +5,195% | +11% | +173,149% | +973% | 0.00 | 0.99 | costs eat it |
 | PureNoise (control) | +356% | -63% | +23% | -67% | 0.02 | 0.02 | luck not ruled out |
 
+## Older data and slippage
+
+A reader asked for both after the results were out. [older.py](older.py) runs the three strategies
+that made money in both periods, as published, on BTC and ETH in 2018, 2019 and 2020 and again with
+0.05% slippage per side. [older.csv](older.csv) has every run.
+
+BTC and ETH, half the account each, after fees, without slippage:
+
+| Strategy | In the repository since | 2018 | 2019 | 2020 |
+| --- | --- | ---: | ---: | ---: |
+| CombinedBinHAndCluc | June 2018 | -26% | -2% | -16% |
+| UniversalMACD | February 2023 | +24% | +14% | -7% |
+| BinHV45 | June 2018 | +5% | -6% | -17% |
+
+BTC and ETH themselves returned -77%, +46% and +388% on average in those years.
+
+The coins of the main study, 2025-2026:
+
+| Strategy | Trades | No slippage | 0.05% per side |
+| --- | ---: | ---: | ---: |
+| CombinedBinHAndCluc | 327 | +11% | +7% |
+| UniversalMACD | 271 | +4% | +1% |
+| BinHV45 | 28 | +1% | -1% |
+
+Two of the three were written in 2018 or before, so 2018 is not new data for them.
+
 ## Run it yourself
 
 ```bash
