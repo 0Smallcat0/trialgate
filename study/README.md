@@ -177,13 +177,13 @@ A reader asked for both after the results were out. [older.py](older.py) runs th
 that made money in both periods, as published, on BTC and ETH in 2018, 2019 and 2020 and again with
 0.05% slippage per side. [older.csv](older.csv) has every run.
 
-BTC and ETH, half the account each, after fees, without slippage:
+BTC and ETH, half the account each, after fees and 0.05% slippage per side:
 
-| Strategy | In the repository since | 2018 | 2019 | 2020 |
-| --- | --- | ---: | ---: | ---: |
-| CombinedBinHAndCluc | June 2018 | -26% | -2% | -16% |
-| UniversalMACD | February 2023 | +24% | +14% | -7% |
-| BinHV45 | June 2018 | +5% | -6% | -17% |
+| Strategy | 2018 | 2019 | 2020 |
+| --- | ---: | ---: | ---: |
+| CombinedBinHAndCluc | -33% | -15% | -19% |
+| UniversalMACD | +14% | +13% | -8% |
+| BinHV45 | +5% | -6% | -17% |
 
 BTC and ETH themselves returned -77%, +46% and +388% on average in those years.
 
@@ -195,7 +195,10 @@ The coins of the main study, 2025-2026:
 | UniversalMACD | 271 | +4% | +1% |
 | BinHV45 | 28 | +1% | -1% |
 
-Two of the three were written in 2018 or before, so 2018 is not new data for them.
+These years are not clean new data. `CombinedBinHAndCluc` and `BinHV45` have been in the repository
+since June 2018, but the versions tested here are later: the first had its profit target and stop
+changed in August 2019, the second its entry thresholds in August 2021. `UniversalMACD` was added in
+February 2023. Only 2025-2026 comes after all three.
 
 ## Run it yourself
 
